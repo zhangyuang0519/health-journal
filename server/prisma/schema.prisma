@@ -4,6 +4,11 @@
 // - 枚举用 TINYINT + 代码常量（不用 MySQL ENUM）
 // - 用户数据表带 deleted_at 软删除
 // - 表名/列名 snake_case，映射到代码里的 camelCase
+//
+// 表清单（对应设计文档 4.7 的 15 张表）：
+//   认证 3 张（步骤 6 已建）：users / user_identities / user_consents
+//   业务 12 张（步骤 7 新增）：families / family_users / members / member_health_items /
+//     records / record_items / metrics / files / ocr_tasks / conversations / messages / audit_logs
 
 generator client {
   provider = "prisma-client"
@@ -14,7 +19,7 @@ datasource db {
   provider = "mysql"
 }
 
-/// 账户（步骤 6 先建认证相关的表；其余业务表在步骤 7 补齐）
+/// 账户
 model User {
   id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
   /// 手机号 AES-256-GCM 密文
@@ -25,12 +30,20 @@ model User {
   avatarUrl String?   @map("avatar_url") @db.VarChar(500)
   /// 1 正常 / 0 禁用
   status    Int       @default(1) @db.TinyInt
+  /// 当前成员（每个账号各自维护，可空；服务端校验其属于当前账号所在家庭）
+  currentMemberId BigInt? @map("current_member_id") @db.UnsignedBigInt
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  identities UserIdentity[]
-  consents   UserConsent[]
+  identities        UserIdentity[]
+  consents          UserConsent[]
+  ownedFamilies     Family[]       @relation("FamilyOwner")
+  familyUsers       FamilyUser[]
+  createdRecords    Record[]       @relation("RecordCreator")
+  createdConversations Conversation[] @relation("ConversationCreator")
+  uploadedFiles     File[]
+  auditLogs         AuditLog[]
 
   @@map("users")
 }
@@ -63,4 +76,298 @@ model UserConsent {
 
   @@index([userId])
   @@map("user_consents")
+}
+
+/// 家庭（数据归属单位）
+model Family {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name        String    @db.VarChar(64)
+  ownerUserId BigInt    @map("owner_user_id") @db.UnsignedBigInt
+  /// 6 位邀请码（可空；生成/重置时写入，7 天有效）
+  inviteCode  String?   @unique @map("invite_code") @db.VarChar(16)
+  inviteCodeExpiresAt DateTime? @map("invite_code_expires_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  owner   User         @relation("FamilyOwner", fields: [ownerUserId], references: [id])
+  users   FamilyUser[]
+  members Member[]
+
+  @@map("families")
+}
+
+/// 家庭账号与角色
+/// MVP：一个账号只属于一个家庭 → UNIQUE(user_id)（V2 放开多家庭）
+model FamilyUser {
+  id       BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  familyId BigInt   @map("family_id") @db.UnsignedBigInt
+  userId   BigInt   @map("user_id") @db.UnsignedBigInt
+  /// 1 所有者 / 2 管理者
+  role     Int      @default(2) @db.TinyInt
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  family Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([familyId, userId])
+  @@unique([userId])
+  @@index([familyId])
+  @@map("family_users")
+}
+
+/// 健康成员（数据与 AI 上下文的基本单位）
+model Member {
+  id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  familyId  BigInt    @map("family_id") @db.UnsignedBigInt
+  /// 称呼（如“王奶奶”）
+  name      String    @db.VarChar(32)
+  /// 0 未知 / 1 男 / 2 女
+  gender    Int       @default(0) @db.TinyInt
+  birthDate DateTime? @map("birth_date") @db.Date
+  heightCm  Decimal?  @map("height_cm") @db.Decimal(5, 1)
+  weightKg  Decimal?  @map("weight_kg") @db.Decimal(5, 1)
+  /// 血型：0 未知 / 1 A / 2 B / 3 AB / 4 O / 5 其他
+  bloodType Int?      @map("blood_type") @db.TinyInt
+  /// 称谓（爸爸 / 妈妈 / 女儿 / 奶奶 等）
+  relation  String?   @db.VarChar(16)
+  /// 是否由家人代管
+  isManaged Boolean   @default(false) @map("is_managed")
+  /// 紧急联系人（AES-256-GCM 密文，明文为 JSON：{ name, phone }）
+  emergencyContactEnc String? @map("emergency_contact_enc") @db.Text
+  /// 扩展信息（JSON）
+  extra     Json?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  family        Family             @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  healthItems   MemberHealthItem[]
+  records       Record[]
+  ocrTasks      OcrTask[]
+  conversations Conversation[]
+
+  @@index([familyId])
+  @@map("members")
+}
+
+/// 健康档案项（结构化存储，便于按类型检索与 AI 上下文构建）
+/// type：1 过敏史 / 2 慢性病 / 3 长期用药 / 4 手术史 / 5 疫苗 / 6 家族史
+model MemberHealthItem {
+  id       BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  memberId BigInt    @map("member_id") @db.UnsignedBigInt
+  type     Int       @db.TinyInt
+  name     String    @db.VarChar(128)
+  /// 结构化详情（如过敏反应、用药剂量频次等，JSON）
+  detail   Json?
+  /// 1 有效 / 0 已结束或停用
+  status   Int       @default(1) @db.TinyInt
+  /// 发生/记录日期（可空）
+  notedAt  DateTime? @map("noted_at") @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([memberId, type])
+  @@map("member_health_items")
+}
+
+/// 健康记录（一次记录事件）
+/// type：1 体检报告 / 2 就诊记录 / 3 复诊提醒 / 4 日常测量 / 5 用药记录
+model Record {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  memberId   BigInt    @map("member_id") @db.UnsignedBigInt
+  type       Int       @db.TinyInt
+  title      String?   @db.VarChar(128)
+  /// 事件发生时间（复诊提醒 = 应复查时间）
+  occurredAt DateTime  @map("occurred_at")
+  facility   String?   @db.VarChar(128)
+  department String?   @db.VarChar(64)
+  doctor     String?   @db.VarChar(64)
+  /// 诊断（医生原文）
+  diagnosis  String?  @db.Text
+  notes      String?  @db.Text
+  /// 来源：1 拍照识别 / 2 手动
+  source     Int       @default(2) @db.TinyInt
+  /// 1 待确认 / 2 已确认
+  status     Int       @default(2) @db.TinyInt
+  /// 类型专属字段（JSON）：复诊提醒 { nextVisitAt, remindAt }；用药记录 { drugName, dose, frequency, startAt, endAt } 等
+  extra      Json?
+  createdBy  BigInt    @map("created_by") @db.UnsignedBigInt
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  member  Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  creator User         @relation("RecordCreator", fields: [createdBy], references: [id])
+  items   RecordItem[]
+  files   File[]
+
+  @@index([memberId, occurredAt])
+  @@map("records")
+}
+
+/// 记录指标项（记录下的具体指标；非数值型用 valueText）
+model RecordItem {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  recordId   BigInt    @map("record_id") @db.UnsignedBigInt
+  metricId   BigInt?   @map("metric_id") @db.UnsignedBigInt
+  /// 识别/录入原文名称（如“谷丙转氨酶”）
+  rawName    String?   @map("raw_name") @db.VarChar(128)
+  /// 标准化名称
+  name       String    @db.VarChar(128)
+  category   String?   @db.VarChar(32)
+  /// 数值型指标值（DECIMAL(12,4)，避免浮点误差）
+  valueNum   Decimal?  @map("value_num") @db.Decimal(12, 4)
+  /// 非数值型结果（如「阴性」「+-」）
+  valueText  String?   @map("value_text") @db.VarChar(64)
+  unit       String?   @db.VarChar(32)
+  refMin     Decimal?  @map("ref_min") @db.Decimal(12, 4)
+  refMax     Decimal?  @map("ref_max") @db.Decimal(12, 4)
+  refText    String?   @map("ref_text") @db.VarChar(128)
+  /// 0 正常 / 1 偏高 / 2 偏低 / 3 异常（其他）；null 未判定
+  flag       Int?      @db.TinyInt
+  /// 识别置信度（0~1，仅拍照识别来源有）
+  confidence Decimal?  @db.Decimal(4, 3)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  record Record  @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  metric Metric? @relation(fields: [metricId], references: [id], onDelete: SetNull)
+
+  @@index([recordId])
+  @@index([metricId])
+  @@map("record_items")
+}
+
+/// 标准指标词典（预置数据，150~200 个常见指标）
+model Metric {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  /// 稳定编码（如 GLU / ALT / SBP）
+  code        String   @unique @db.VarChar(64)
+  name        String   @db.VarChar(128)
+  /// 别名列表（JSON 字符串数组，如 ["谷丙转氨酶","ALT","丙氨酸氨基转移酶"]）
+  aliases     Json?
+  category    String?  @db.VarChar(32)
+  defaultUnit String?  @map("default_unit") @db.VarChar(32)
+  /// 单位换算规则（JSON，如 { "mmol/L": 1, "mg/dL": 0.0555 }）
+  conversions Json?
+  isTrendable Boolean  @default(true) @map("is_trendable")
+  /// 默认参考范围规则（JSON，按性别/年龄段；报告印刷范围优先，不覆盖）
+  refRules    Json?    @map("ref_rules")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  recordItems RecordItem[]
+
+  @@map("metrics")
+}
+
+/// 文件元数据（图片本体存对象存储，DB 只存元数据）
+model File {
+  id             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  recordId       BigInt?  @map("record_id") @db.UnsignedBigInt
+  uploaderUserId BigInt   @map("uploader_user_id") @db.UnsignedBigInt
+  ossKey         String   @map("oss_key") @db.VarChar(255)
+  mime           String   @db.VarChar(64)
+  sizeBytes      Int      @map("size_bytes") @db.UnsignedInt
+  sha256         String   @db.Char(64)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  record   Record? @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  uploader User    @relation(fields: [uploaderUserId], references: [id])
+
+  @@index([recordId])
+  @@index([uploaderUserId])
+  @@index([sha256])
+  @@map("files")
+}
+
+/// 拍照识别任务
+model OcrTask {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  memberId   BigInt   @map("member_id") @db.UnsignedBigInt
+  /// 文件 id 数组（JSON）
+  fileIds    Json     @map("file_ids")
+  /// 期望的记录类型（同 records.type：1 体检报告 等）
+  recordType Int?     @map("record_type") @db.TinyInt
+  /// 0 待处理 / 1 处理中 / 2 成功 / 3 失败
+  status     Int      @default(0) @db.TinyInt
+  /// 结构化识别结果（JSON）
+  result     Json?
+  error      String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([status])
+  @@map("ocr_tasks")
+}
+
+/// AI 会话（每个 Member 独立会话列表；家庭内所有账号可见）
+model Conversation {
+  id            BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  memberId      BigInt    @map("member_id") @db.UnsignedBigInt
+  /// 创建者
+  userId        BigInt    @map("user_id") @db.UnsignedBigInt
+  title         String?   @db.VarChar(128)
+  lastMessageAt DateTime? @map("last_message_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  member   Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  creator  User      @relation("ConversationCreator", fields: [userId], references: [id])
+  messages Message[]
+
+  @@index([memberId, lastMessageAt])
+  @@map("conversations")
+}
+
+/// 会话消息
+model Message {
+  id               BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  conversationId   BigInt   @map("conversation_id") @db.UnsignedBigInt
+  /// 1 用户 / 2 助手（设计文档中的 user / assistant）
+  role             Int      @db.TinyInt
+  content          String   @db.Text
+  /// 意图标签（用户消息）：1 health / 2 report / 3 medication / 4 guidance / 5 product / 6 off_topic / 7 unsure
+  intent           Int?     @db.TinyInt
+  isOffTopic       Boolean  @default(false) @map("is_off_topic")
+  /// 助手消息：模型名、token 用量、延迟（毫秒）
+  model            String?  @db.VarChar(64)
+  promptTokens     Int?     @map("prompt_tokens") @db.UnsignedInt
+  completionTokens Int?     @map("completion_tokens") @db.UnsignedInt
+  latencyMs        Int?     @map("latency_ms") @db.UnsignedInt
+  redFlagHit       Boolean  @default(false) @map("red_flag_hit")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// 敏感操作审计日志（登录 / 导出 / 删除 / 家庭变更等）
+model AuditLog {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  userId     BigInt?  @map("user_id") @db.UnsignedBigInt
+  /// 动作码（如 auth.login / record.delete / family.invite）
+  action     String   @db.VarChar(64)
+  targetType String?  @map("target_type") @db.VarChar(32)
+  targetId   BigInt?  @map("target_id") @db.UnsignedBigInt
+  ip         String?  @db.VarChar(64)
+  ua         String?  @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
 }
