@@ -51,7 +51,8 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:latest
+    # 注意:MinIO 官方已于 2026-09 删除 Docker Hub 的 minio/minio 仓库;改用 GHCR 上的社区维护镜像
+    image: ghcr.io/modelengine-group/minio:RELEASE.2024-12-18T13-15-44Z
     container_name: hj-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
