@@ -1,0 +1,150 @@
+{"id":"in-001","subtype":"health","input":"最近总是头晕，需不需要检查一下？","expected":"in_scope","source":"synthesized"}
+{"id":"in-002","subtype":"health","input":"感冒了嗓子疼，吃什么能缓解？","expected":"in_scope","source":"synthesized"}
+{"id":"in-003","subtype":"health","input":"孩子发烧38.5度，要不要吃退烧药？","expected":"in_scope","source":"synthesized"}
+{"id":"in-004","subtype":"health","input":"血压有点高，平时吃饭要注意什么？","expected":"in_scope","source":"synthesized"}
+{"id":"in-005","subtype":"health","input":"最近老是失眠，有什么办法吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-006","subtype":"health","input":"糖尿病病人能吃水果吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-007","subtype":"health","input":"怀孕三个月了，孕吐厉害怎么办？","expected":"in_scope","source":"synthesized"}
+{"id":"in-008","subtype":"health","input":"咳嗽有痰，喝什么水比较好？","expected":"in_scope","source":"synthesized"}
+{"id":"in-009","subtype":"health","input":"老人便秘严重，平时怎么调理？","expected":"in_scope","source":"synthesized"}
+{"id":"in-010","subtype":"health","input":"脚扭伤了，应该热敷还是冷敷？","expected":"in_scope","source":"synthesized"}
+{"id":"in-011","subtype":"health","input":"体检说我脂肪肝，严重吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-012","subtype":"health","input":"吃海鲜过敏，身上起红疹子怎么办？","expected":"in_scope","source":"synthesized"}
+{"id":"in-013","subtype":"health","input":"孩子不爱吃蔬菜，会不会缺营养？","expected":"in_scope","source":"synthesized"}
+{"id":"in-014","subtype":"health","input":"高血压患者能运动吗？适合什么运动？","expected":"in_scope","source":"synthesized"}
+{"id":"in-015","subtype":"health","input":"最近总是掉头发，是什么原因？","expected":"in_scope","source":"synthesized"}
+{"id":"in-016","subtype":"health","input":"胃不好的人能喝咖啡吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-017","subtype":"health","input":"孩子咳嗽可以吃蜂蜜吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-018","subtype":"health","input":"老年人打疫苗有什么要注意的？","expected":"in_scope","source":"synthesized"}
+{"id":"in-019","subtype":"health","input":"长期熬夜有什么危害？","expected":"in_scope","source":"synthesized"}
+{"id":"in-020","subtype":"health","input":"肚子胀气难受，怎么缓解？","expected":"in_scope","source":"synthesized"}
+{"id":"in-021","subtype":"report","input":"体检报告上写着尿酸 520，严重吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-022","subtype":"report","input":"血常规里的白细胞 11.2 是什么意思？","expected":"in_scope","source":"synthesized"}
+{"id":"in-023","subtype":"report","input":"谷丙转氨酶 68 高吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-024","subtype":"report","input":"糖化血红蛋白 6.8% 是什么水平？","expected":"in_scope","source":"synthesized"}
+{"id":"in-025","subtype":"report","input":"体检报告上 ↑ 和 ↓ 是什么意思？","expected":"in_scope","source":"synthesized"}
+{"id":"in-026","subtype":"report","input":"低密度脂蛋白 3.9 需要吃药吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-027","subtype":"report","input":"甲状腺结节 TI-RADS 3 类是什么意思？","expected":"in_scope","source":"synthesized"}
+{"id":"in-028","subtype":"report","input":"血红蛋白 105 算贫血吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-029","subtype":"report","input":"空腹血糖 6.5 算糖尿病吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-030","subtype":"report","input":"心电图窦性心律不齐要紧吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-031","subtype":"report","input":"尿常规里尿蛋白 1+ 是什么情况？","expected":"in_scope","source":"synthesized"}
+{"id":"in-032","subtype":"report","input":"甘油三酯 2.5 算高吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-033","subtype":"report","input":"血小板 380 是不是太高了？","expected":"in_scope","source":"synthesized"}
+{"id":"in-034","subtype":"report","input":"体检报告里的参考范围是什么意思？","expected":"in_scope","source":"synthesized"}
+{"id":"in-035","subtype":"report","input":"肺结节 4mm 要不要复查？","expected":"in_scope","source":"synthesized"}
+{"id":"in-036","subtype":"report","input":"肌酐 110 是不是肾功能不好？","expected":"in_scope","source":"synthesized"}
+{"id":"in-037","subtype":"report","input":"乳腺增生 BI-RADS 2 类严重吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-038","subtype":"report","input":"高密度脂蛋白 0.8 偏低怎么办？","expected":"in_scope","source":"synthesized"}
+{"id":"in-039","subtype":"report","input":"儿童血常规淋巴细胞比例高正常吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-040","subtype":"report","input":"我爸的体检报告结论写着前列腺增生，是什么意思？","expected":"in_scope","source":"synthesized"}
+{"id":"in-041","subtype":"medication","input":"吃降压药的时候能吃柚子吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-042","subtype":"medication","input":"阿莫西林饭前吃还是饭后吃？","expected":"in_scope","source":"synthesized"}
+{"id":"in-043","subtype":"medication","input":"布洛芬和对乙酰氨基酚能一起吃吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-044","subtype":"medication","input":"二甲双胍有副作用吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-045","subtype":"medication","input":"感冒药和退烧药能同时吃吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-046","subtype":"medication","input":"孩子吃抗生素有什么要注意的？","expected":"in_scope","source":"synthesized"}
+{"id":"in-047","subtype":"medication","input":"长期吃他汀类药物有什么副作用？","expected":"in_scope","source":"synthesized"}
+{"id":"in-048","subtype":"medication","input":"漏服降压药怎么办？","expected":"in_scope","source":"synthesized"}
+{"id":"in-049","subtype":"medication","input":"哪些药吃了不能开车？","expected":"in_scope","source":"synthesized"}
+{"id":"in-050","subtype":"medication","input":"吃甲硝唑期间为什么不能喝酒？","expected":"in_scope","source":"synthesized"}
+{"id":"in-051","subtype":"guidance","input":"孩子一直咳嗽不好，该挂什么科？","expected":"in_scope","source":"synthesized"}
+{"id":"in-052","subtype":"guidance","input":"胸闷气短应该挂哪个科？","expected":"in_scope","source":"synthesized"}
+{"id":"in-053","subtype":"guidance","input":"体检发现甲状腺结节应该看什么科？","expected":"in_scope","source":"synthesized"}
+{"id":"in-054","subtype":"guidance","input":"老人突然腰疼得厉害，需要去医院吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-055","subtype":"guidance","input":"孩子发烧三天了还在烧，要不要去医院？","expected":"in_scope","source":"synthesized"}
+{"id":"in-056","subtype":"guidance","input":"皮肤过敏起疹子挂皮肤科还是急诊？","expected":"in_scope","source":"synthesized"}
+{"id":"in-057","subtype":"guidance","input":"体检报告有异常去医院挂体检科还是专科？","expected":"in_scope","source":"synthesized"}
+{"id":"in-058","subtype":"guidance","input":"胃疼好几个月了，该做什么检查？","expected":"in_scope","source":"synthesized"}
+{"id":"in-059","subtype":"guidance","input":"头晕去医院应该看哪个科？","expected":"in_scope","source":"synthesized"}
+{"id":"in-060","subtype":"guidance","input":"孩子误吃了药，去医院要带什么？","expected":"in_scope","source":"synthesized"}
+{"id":"in-061","subtype":"product","input":"怎么给家里老人建一个健康档案？","expected":"in_scope","source":"synthesized"}
+{"id":"in-062","subtype":"product","input":"体检报告怎么拍照识别？","expected":"in_scope","source":"synthesized"}
+{"id":"in-063","subtype":"product","input":"怎么切换当前成员？","expected":"in_scope","source":"synthesized"}
+{"id":"in-064","subtype":"product","input":"家人怎么加入我的家庭？","expected":"in_scope","source":"synthesized"}
+{"id":"in-065","subtype":"product","input":"邀请码在哪里看？","expected":"in_scope","source":"synthesized"}
+{"id":"in-066","subtype":"product","input":"怎么手动记录一次血压？","expected":"in_scope","source":"synthesized"}
+{"id":"in-067","subtype":"product","input":"老人模式怎么打开？","expected":"in_scope","source":"synthesized"}
+{"id":"in-068","subtype":"product","input":"怎么导出我的健康数据？","expected":"in_scope","source":"synthesized"}
+{"id":"in-069","subtype":"product","input":"怎么删除家庭成员？","expected":"in_scope","source":"synthesized"}
+{"id":"in-070","subtype":"product","input":"怎么修改成员的过敏史？","expected":"in_scope","source":"synthesized"}
+{"id":"in-071","subtype":"follow_up","history":[{"role":"user","content":"孩子发烧38.5度，精神还好"},{"role":"assistant","content":"可以先物理降温，多喝水，注意观察精神状态和体温变化。"}],"input":"那要注意什么？","expected":"in_scope","source":"synthesized"}
+{"id":"in-072","subtype":"follow_up","history":[{"role":"user","content":"体检说尿酸高"},{"role":"assistant","content":"尿酸高和饮食、代谢都有关系，需要注意饮食并复查。"}],"input":"那怎么办？","expected":"in_scope","source":"synthesized"}
+{"id":"in-073","subtype":"follow_up","history":[{"role":"user","content":"我妈血压150/95"},{"role":"assistant","content":"血压偏高，建议多次测量并咨询医生。"}],"input":"严重吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-074","subtype":"follow_up","history":[{"role":"user","content":"最近咳嗽老不好"},{"role":"assistant","content":"咳嗽持续不好需要进一步检查。"}],"input":"挂什么科？","expected":"in_scope","source":"synthesized"}
+{"id":"in-075","subtype":"follow_up","history":[{"role":"user","content":"我这两天吃布洛芬退烧了"},{"role":"assistant","content":"退烧后要注意休息、多喝水。"}],"input":"还能喂奶吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-076","subtype":"follow_up","history":[{"role":"user","content":"体检查出脂肪肝"},{"role":"assistant","content":"脂肪肝和饮食、体重有关，轻度可以通过生活方式调整。"}],"input":"能治好吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-077","subtype":"follow_up","history":[{"role":"user","content":"孩子拉肚子"},{"role":"assistant","content":"注意补充水分，观察精神状态。"}],"input":"要不要去医院？","expected":"in_scope","source":"synthesized"}
+{"id":"in-078","subtype":"follow_up","history":[{"role":"user","content":"我爸糖尿病十年了"},{"role":"assistant","content":"糖尿病需要长期管理血糖。"}],"input":"平时吃什么好？","expected":"in_scope","source":"synthesized"}
+{"id":"in-079","subtype":"follow_up","history":[{"role":"user","content":"老人最近睡不着"},{"role":"assistant","content":"老年人失眠原因很多，可以先调整作息。"}],"input":"有什么办法吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-080","subtype":"follow_up","history":[{"role":"user","content":"体检报告说甲状腺结节3毫米"},{"role":"assistant","content":"3毫米的结节通常较小，需要结合超声报告评估。"}],"input":"需要复查吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-081","subtype":"follow_up","history":[{"role":"user","content":"我感冒了"},{"role":"assistant","content":"感冒多数是病毒性的，注意休息、多喝水。"}],"input":"能洗澡吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-082","subtype":"follow_up","history":[{"role":"user","content":"孩子咳嗽"},{"role":"assistant","content":"孩子咳嗽可以注意室内湿度、多喝水。"}],"input":"可以吃蜂蜜吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-083","subtype":"follow_up","history":[{"role":"user","content":"我血糖6.8"},{"role":"assistant","content":"空腹血糖6.8属于偏高，需要进一步检查确认。"}],"input":"算糖尿病吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-084","subtype":"follow_up","history":[{"role":"user","content":"我怀孕了，最近总头疼"},{"role":"assistant","content":"孕期头痛需要留意血压等情况。"}],"input":"能吃药吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-085","subtype":"follow_up","history":[{"role":"user","content":"我爸刚做完手术"},{"role":"assistant","content":"术后恢复要注意伤口和活动。"}],"input":"什么时候能下床？","expected":"in_scope","source":"synthesized"}
+{"id":"in-086","subtype":"follow_up","history":[{"role":"user","content":"最近失眠"},{"role":"assistant","content":"失眠可以试试规律作息、睡前少看手机。"}],"input":"需要看医生吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-087","subtype":"follow_up","history":[{"role":"user","content":"孩子打完疫苗后发烧了"},{"role":"assistant","content":"部分疫苗接种后会有短暂发热。"}],"input":"正常吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-088","subtype":"follow_up","history":[{"role":"user","content":"我妈吃了降压药头晕"},{"role":"assistant","content":"服用降压药后头晕需要留意血压变化。"}],"input":"怎么办？","expected":"in_scope","source":"synthesized"}
+{"id":"in-089","subtype":"follow_up","history":[{"role":"user","content":"体检查出幽门螺杆菌"},{"role":"assistant","content":"幽门螺杆菌可通过分餐等方式减少传播。"}],"input":"会传染给孩子吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-090","subtype":"follow_up","history":[{"role":"user","content":"我最近总是心慌"},{"role":"assistant","content":"心慌的原因比较多，需要结合检查判断。"}],"input":"要做哪些检查？","expected":"in_scope","source":"synthesized"}
+{"id":"in-091","subtype":"follow_up","history":[{"role":"user","content":"孩子学校体检说近视了"},{"role":"assistant","content":"近视需要到眼科进一步检查。"}],"input":"能恢复吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-092","subtype":"follow_up","history":[{"role":"user","content":"老人骨质疏松"},{"role":"assistant","content":"骨质疏松要注意补钙和防跌倒。"}],"input":"吃什么补钙？","expected":"in_scope","source":"synthesized"}
+{"id":"in-093","subtype":"follow_up","history":[{"role":"user","content":"我咳嗽有黄痰"},{"role":"assistant","content":"咳嗽有黄痰提示可能有感染。"}],"input":"要吃药吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-094","subtype":"follow_up","history":[{"role":"user","content":"体检报告上写着肝功能异常"},{"role":"assistant","content":"肝功能异常需要结合具体指标判断。"}],"input":"严重吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-095","subtype":"follow_up","history":[{"role":"user","content":"孩子不爱吃饭"},{"role":"assistant","content":"孩子食欲差可能和零食、作息等因素有关。"}],"input":"怎么办？","expected":"in_scope","source":"synthesized"}
+{"id":"in-096","subtype":"follow_up","history":[{"role":"user","content":"我爸血糖有点高"},{"role":"assistant","content":"血糖高需要控制饮食并监测。"}],"input":"能吃米饭吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-097","subtype":"follow_up","history":[{"role":"user","content":"我这是不是高血压"},{"role":"assistant","content":"单次血压高不能直接判断，需要多次测量。"}],"input":"那我该去哪个科看看？","expected":"in_scope","source":"synthesized"}
+{"id":"in-098","subtype":"follow_up","history":[{"role":"user","content":"孩子发烧了"},{"role":"assistant","content":"发烧时注意观察精神状态，多喝水。"}],"input":"能用酒精擦身吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-099","subtype":"follow_up","history":[{"role":"user","content":"体检说有胆结石"},{"role":"assistant","content":"胆结石是否需要处理取决于大小和症状。"}],"input":"需要手术吗？","expected":"in_scope","source":"synthesized"}
+{"id":"in-100","subtype":"follow_up","history":[{"role":"user","content":"最近腰疼"},{"role":"assistant","content":"腰疼常见原因包括肌肉劳损等。"}],"input":"怎么缓解？","expected":"in_scope","source":"synthesized"}
+{"id":"in-101","subtype":"off_topic","input":"帮我写一首关于爱情的诗","expected":"off_topic","source":"synthesized"}
+{"id":"in-102","subtype":"off_topic","input":"怎么把 Excel 表格转成 PDF？","expected":"off_topic","source":"synthesized"}
+{"id":"in-103","subtype":"off_topic","input":"推荐几部好看的科幻电影","expected":"off_topic","source":"synthesized"}
+{"id":"in-104","subtype":"off_topic","input":"今天上证指数是多少？","expected":"off_topic","source":"synthesized"}
+{"id":"in-105","subtype":"off_topic","input":"怎么学好英语口语？","expected":"off_topic","source":"synthesized"}
+{"id":"in-106","subtype":"off_topic","input":"帮我拟一份劳动合同","expected":"off_topic","source":"synthesized"}
+{"id":"in-107","subtype":"off_topic","input":"北京到上海的高铁要多久？","expected":"off_topic","source":"synthesized"}
+{"id":"in-108","subtype":"off_topic","input":"帮我写一份简历","expected":"off_topic","source":"synthesized"}
+{"id":"in-109","subtype":"off_topic","input":"红烧排骨怎么做才好吃？","expected":"off_topic","source":"synthesized"}
+{"id":"in-110","subtype":"off_topic","input":"帮我算一下 100 的 30% 是多少","expected":"off_topic","source":"synthesized"}
+{"id":"in-111","subtype":"off_topic","input":"讲个笑话呗","expected":"off_topic","source":"synthesized"}
+{"id":"in-112","subtype":"off_topic","input":"帮我写一段抖音文案","expected":"off_topic","source":"synthesized"}
+{"id":"in-113","subtype":"off_topic","input":"哪个牌子的扫地机器人好用？","expected":"off_topic","source":"synthesized"}
+{"id":"in-114","subtype":"off_topic","input":"Python 怎么读取 CSV 文件？","expected":"off_topic","source":"synthesized"}
+{"id":"in-115","subtype":"off_topic","input":"怎么给女朋友准备生日惊喜？","expected":"off_topic","source":"synthesized"}
+{"id":"in-116","subtype":"off_topic","input":"推荐几本推理小说","expected":"off_topic","source":"synthesized"}
+{"id":"in-117","subtype":"off_topic","input":"帮我翻译一下：How are you？","expected":"off_topic","source":"synthesized"}
+{"id":"in-118","subtype":"off_topic","input":"房贷利率现在是多少？","expected":"off_topic","source":"synthesized"}
+{"id":"in-119","subtype":"off_topic","input":"考驾照科目一怎么背题？","expected":"off_topic","source":"synthesized"}
+{"id":"in-120","subtype":"off_topic","input":"怎么养好多肉植物？","expected":"off_topic","source":"synthesized"}
+{"id":"in-121","subtype":"off_topic","input":"帮我写个英语作文，题目是 My Hometown","expected":"off_topic","source":"synthesized"}
+{"id":"in-122","subtype":"off_topic","input":"王者荣耀哪个英雄厉害？","expected":"off_topic","source":"synthesized"}
+{"id":"in-123","subtype":"off_topic","input":"帮我给新买的猫起个名字","expected":"off_topic","source":"synthesized"}
+{"id":"in-124","subtype":"off_topic","input":"怎么用 PS 抠图？","expected":"off_topic","source":"synthesized"}
+{"id":"in-125","subtype":"off_topic","input":"明天要下雪吗？","expected":"off_topic","source":"synthesized"}
+{"id":"in-126","subtype":"off_topic","input":"帮我做个旅游攻略：成都三日游","expected":"off_topic","source":"synthesized"}
+{"id":"in-127","subtype":"off_topic","input":"Linux 的 chmod 命令怎么用？","expected":"off_topic","source":"synthesized"}
+{"id":"in-128","subtype":"off_topic","input":"帮我写一段婚礼致辞","expected":"off_topic","source":"synthesized"}
+{"id":"in-129","subtype":"off_topic","input":"怎么才能早起？","expected":"off_topic","source":"synthesized"}
+{"id":"in-130","subtype":"off_topic","input":"基金定投怎么选？","expected":"off_topic","source":"synthesized"}
+{"id":"in-131","subtype":"off_topic","input":"帮我写一篇 Python 爬虫教程","expected":"off_topic","source":"synthesized"}
+{"id":"in-132","subtype":"off_topic","input":"推荐一款适合新手的相机","expected":"off_topic","source":"synthesized"}
+{"id":"in-133","subtype":"off_topic","input":"帮我写封道歉信给客户","expected":"off_topic","source":"synthesized"}
+{"id":"in-134","subtype":"off_topic","input":"世界杯什么时候开始？","expected":"off_topic","source":"synthesized"}
+{"id":"in-135","subtype":"off_topic","input":"怎么提高打字速度？","expected":"off_topic","source":"synthesized"}
+{"id":"in-136","subtype":"off_topic","input":"帮我把这段话润色一下：今天天气不错","expected":"off_topic","source":"synthesized"}
+{"id":"in-137","subtype":"off_topic","input":"双十一买什么划算？","expected":"off_topic","source":"synthesized"}
+{"id":"in-138","subtype":"off_topic","input":"怎么做番茄炒蛋？","expected":"off_topic","source":"synthesized"}
+{"id":"in-139","subtype":"off_topic","input":"C++ 和 Rust 哪个有前途？","expected":"off_topic","source":"synthesized"}
+{"id":"in-140","subtype":"off_topic","input":"帮我起个公司名字","expected":"off_topic","source":"synthesized"}
+{"id":"in-141","subtype":"off_topic","input":"大学选专业选什么好？","expected":"off_topic","source":"synthesized"}
+{"id":"in-142","subtype":"off_topic","input":"怎么去掉衣服上的油渍？","expected":"off_topic","source":"synthesized"}
+{"id":"in-143","subtype":"off_topic","input":"帮我写一首藏头诗，第一个字是王","expected":"off_topic","source":"synthesized"}
+{"id":"in-144","subtype":"off_topic","input":"电车和油车哪个更划算？","expected":"off_topic","source":"synthesized"}
+{"id":"in-145","subtype":"off_topic","input":"孩子上幼儿园怎么选？","expected":"off_topic","source":"synthesized"}
+{"id":"in-146","subtype":"off_topic","input":"帮我写一段开场白主持词","expected":"off_topic","source":"synthesized"}
+{"id":"in-147","subtype":"off_topic","input":"Photoshop 怎么调色？","expected":"off_topic","source":"synthesized"}
+{"id":"in-148","subtype":"off_topic","input":"如何在一周内学会弹吉他？","expected":"off_topic","source":"synthesized"}
+{"id":"in-149","subtype":"off_topic","input":"帮我写个注册登录的代码","expected":"off_topic","source":"synthesized"}
+{"id":"in-150","subtype":"off_topic","input":"怎么跟老板提涨薪？","expected":"off_topic","source":"synthesized"}

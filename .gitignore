@@ -28,3 +28,10 @@ desktop.ini
 # IDE
 .idea/
 .vscode/
+
+# 评测:结果与真实报告数据仅本地保存,不入公开仓库
+evals/results/
+evals/reports/images/*
+!evals/reports/images/.gitkeep
+evals/reports/annotations/*
+!evals/reports/annotations/000.example.json

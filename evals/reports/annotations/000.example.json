@@ -1,0 +1,32 @@
+{
+  "_note": "标注格式示例,不是真实报告数据",
+  "file": "000",
+  "report_title": "健康体检报告",
+  "report_date": "2026-10-12",
+  "items": [
+    {
+      "name_raw": "白细胞计数",
+      "name_std": "WBC",
+      "value": "5.6",
+      "unit": "×10^9/L",
+      "ref_text": "3.5-9.5",
+      "flag": "normal"
+    },
+    {
+      "name_raw": "空腹血糖",
+      "name_std": "GLU",
+      "value": "6.8",
+      "unit": "mmol/L",
+      "ref_text": "3.9-6.1",
+      "flag": "high"
+    },
+    {
+      "name_raw": "尿蛋白",
+      "name_std": "",
+      "value": "阴性",
+      "unit": "",
+      "ref_text": "阴性",
+      "flag": "normal"
+    }
+  ]
+}

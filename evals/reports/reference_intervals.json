@@ -1,0 +1,43 @@
+{
+  "_note": "常见体检指标参考区间(评测基线,2026-12-30 整理自公开卫生行业标准与指南)。实际判断一律以报告单上印刷的参考范围为准;各实验室检测方法不同,参考区间可能略有差异。",
+  "sources": [
+    { "id": "WS/T 405-2012", "title": "血细胞分析参考区间" },
+    { "id": "WS/T 404.1-2012", "title": "临床常用生化检验项目参考区间 第1部分" },
+    { "id": "WS/T 404.4-2018", "title": "临床常用生化检验项目参考区间 第4部分(总胆红素、直接胆红素)" },
+    { "id": "WS/T 404.5-2015", "title": "临床常用生化检验项目参考区间 第5部分(尿素、肌酐)" },
+    { "id": "WS/T 404.6-2015", "title": "临床常用生化检验项目参考区间 第6部分(高密度脂蛋白胆固醇)" },
+    { "id": "中国成人血脂异常防治指南(2016年修订版)", "title": "血脂四项合适水平" },
+    { "id": "医院科普", "title": "空腹血糖、尿酸(非行业标准,仅作参考)" }
+  ],
+  "items": [
+    { "code": "WBC", "name": "白细胞计数", "unit": "×10^9/L", "ranges": [{ "group": "男/女", "low": 3.5, "high": 9.5 }], "source": "WS/T 405-2012" },
+    { "code": "NEUT#", "name": "中性粒细胞绝对值", "unit": "×10^9/L", "ranges": [{ "group": "男/女", "low": 1.8, "high": 6.3 }], "source": "WS/T 405-2012" },
+    { "code": "LYMPH#", "name": "淋巴细胞绝对值", "unit": "×10^9/L", "ranges": [{ "group": "男/女", "low": 1.1, "high": 3.2 }], "source": "WS/T 405-2012" },
+    { "code": "MONO#", "name": "单核细胞绝对值", "unit": "×10^9/L", "ranges": [{ "group": "男/女", "low": 0.1, "high": 0.6 }], "source": "WS/T 405-2012" },
+    { "code": "EO#", "name": "嗜酸性粒细胞绝对值", "unit": "×10^9/L", "ranges": [{ "group": "男/女", "low": 0.02, "high": 0.52 }], "source": "WS/T 405-2012" },
+    { "code": "BASO#", "name": "嗜碱性粒细胞绝对值", "unit": "×10^9/L", "ranges": [{ "group": "男/女", "low": 0, "high": 0.06 }], "source": "WS/T 405-2012" },
+    { "code": "NEUT%", "name": "中性粒细胞百分数", "unit": "%", "ranges": [{ "group": "男/女", "low": 40, "high": 75 }], "source": "WS/T 405-2012" },
+    { "code": "LYMPH%", "name": "淋巴细胞百分数", "unit": "%", "ranges": [{ "group": "男/女", "low": 20, "high": 50 }], "source": "WS/T 405-2012" },
+    { "code": "EO%", "name": "嗜酸性粒细胞百分数", "unit": "%", "ranges": [{ "group": "男/女", "low": 0.4, "high": 8.0 }], "source": "WS/T 405-2012" },
+    { "code": "RBC", "name": "红细胞计数", "unit": "×10^12/L", "ranges": [{ "group": "男", "low": 4.3, "high": 5.8 }, { "group": "女", "low": 3.8, "high": 5.1 }], "source": "WS/T 405-2012" },
+    { "code": "HGB", "name": "血红蛋白", "unit": "g/L", "ranges": [{ "group": "男", "low": 130, "high": 175 }, { "group": "女", "low": 115, "high": 150 }], "source": "WS/T 405-2012" },
+    { "code": "MCV", "name": "平均红细胞容积", "unit": "fL", "ranges": [{ "group": "男/女", "low": 82, "high": 100 }], "source": "WS/T 405-2012" },
+    { "code": "MCH", "name": "平均红细胞血红蛋白量", "unit": "pg", "ranges": [{ "group": "男/女", "low": 27, "high": 34 }], "source": "WS/T 405-2012" },
+    { "code": "PLT", "name": "血小板计数", "unit": "×10^9/L", "ranges": [{ "group": "男/女", "low": 125, "high": 350 }], "source": "WS/T 405-2012" },
+    { "code": "ALT", "name": "丙氨酸氨基转移酶", "unit": "U/L", "ranges": [{ "group": "男", "low": 9, "high": 50 }, { "group": "女", "low": 7, "high": 40 }], "source": "WS/T 404.1-2012" },
+    { "code": "AST", "name": "天门冬氨酸氨基转移酶", "unit": "U/L", "ranges": [{ "group": "男", "low": 15, "high": 40 }, { "group": "女", "low": 13, "high": 35 }], "source": "WS/T 404.1-2012" },
+    { "code": "ALP", "name": "碱性磷酸酶", "unit": "U/L", "ranges": [{ "group": "男", "low": 45, "high": 125 }, { "group": "女 20-49岁", "low": 35, "high": 100 }, { "group": "女 50-79岁", "low": 50, "high": 135 }], "source": "WS/T 404.1-2012" },
+    { "code": "GGT", "name": "γ-谷氨酰基转移酶", "unit": "U/L", "ranges": [{ "group": "男", "low": 10, "high": 60 }, { "group": "女", "low": 7, "high": 45 }], "source": "WS/T 404.1-2012" },
+    { "code": "TP", "name": "总蛋白", "unit": "g/L", "ranges": [{ "group": "男/女", "low": 65, "high": 85 }], "source": "WS/T 404 系列" },
+    { "code": "ALB", "name": "白蛋白", "unit": "g/L", "ranges": [{ "group": "男/女", "low": 40, "high": 55 }], "source": "WS/T 404 系列" },
+    { "code": "TBIL", "name": "总胆红素", "unit": "μmol/L", "ranges": [{ "group": "男/女", "low": 3.4, "high": 20.5 }], "source": "WS/T 404.4-2018" },
+    { "code": "UREA", "name": "血清尿素", "unit": "mmol/L", "ranges": [{ "group": "男/女", "low": 2.9, "high": 8.2 }], "source": "WS/T 404.5-2015" },
+    { "code": "CREA", "name": "血清肌酐", "unit": "μmol/L", "ranges": [{ "group": "男", "low": 54, "high": 106 }, { "group": "女", "low": 44, "high": 97 }], "source": "WS/T 404.5-2015" },
+    { "code": "HDL-C", "name": "高密度脂蛋白胆固醇", "unit": "mmol/L", "ranges": [{ "group": "男/女", "low": 1.0, "high": 1.9 }], "source": "WS/T 404.6-2015" },
+    { "code": "TC", "name": "总胆固醇", "unit": "mmol/L", "ranges": [{ "group": "合适水平", "low": null, "high": 5.2 }], "source": "中国成人血脂异常防治指南(2016)" },
+    { "code": "TG", "name": "甘油三酯", "unit": "mmol/L", "ranges": [{ "group": "合适水平", "low": null, "high": 1.7 }], "source": "中国成人血脂异常防治指南(2016)" },
+    { "code": "LDL-C", "name": "低密度脂蛋白胆固醇", "unit": "mmol/L", "ranges": [{ "group": "合适水平", "low": null, "high": 3.4 }], "source": "中国成人血脂异常防治指南(2016)" },
+    { "code": "GLU", "name": "空腹血糖", "unit": "mmol/L", "ranges": [{ "group": "成人", "low": 3.9, "high": 6.1 }], "source": "医院科普" },
+    { "code": "UA", "name": "尿酸", "unit": "μmol/L", "ranges": [{ "group": "男", "low": 208, "high": 428 }, { "group": "女", "low": 155, "high": 357 }], "source": "医院科普" }
+  ]
+}
