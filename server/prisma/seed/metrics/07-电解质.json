@@ -1,0 +1,105 @@
+[
+  {
+    "code": "K",
+    "name": "血钾",
+    "aliases": ["钾", "血清钾", "钾离子", "K", "K+"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 3.5, "max": 5.3, "text": "3.5–5.3" }]
+  },
+  {
+    "code": "NA",
+    "name": "血钠",
+    "aliases": ["钠", "血清钠", "钠离子", "Na", "Na+"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 137, "max": 147, "text": "137–147" }]
+  },
+  {
+    "code": "CL",
+    "name": "血氯",
+    "aliases": ["氯", "血清氯", "氯离子", "Cl", "Cl-"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 99, "max": 110, "text": "99–110" }]
+  },
+  {
+    "code": "CA",
+    "name": "总钙",
+    "aliases": ["血钙", "钙", "血清钙", "Ca", "Ca2+"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.2495 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 2.11, "max": 2.52, "text": "2.11–2.52" }]
+  },
+  {
+    "code": "ICA",
+    "name": "离子钙",
+    "aliases": ["游离钙", "钙离子", "iCa"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.1, "max": 1.35, "text": "1.10–1.35" }]
+  },
+  {
+    "code": "P",
+    "name": "无机磷",
+    "aliases": ["血磷", "磷", "血清磷", "P", "PHOS"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.3229 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.85, "max": 1.51, "text": "0.85–1.51" }]
+  },
+  {
+    "code": "MG",
+    "name": "血镁",
+    "aliases": ["镁", "血清镁", "Mg"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.4114 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.75, "max": 1.02, "text": "0.75–1.02" }]
+  },
+  {
+    "code": "HCO3",
+    "name": "碳酸氢根",
+    "aliases": ["碳酸氢盐", "二氧化碳结合力", "HCO3-", "HCO3"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 22, "max": 29, "text": "22–29" }]
+  },
+  {
+    "code": "AG",
+    "name": "阴离子间隙",
+    "aliases": ["阴离子隙", "AG"],
+    "category": "电解质",
+    "defaultUnit": "mmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 8, "max": 16, "text": "8–16" }]
+  },
+  {
+    "code": "FE",
+    "name": "血清铁",
+    "aliases": ["血铁", "铁", "SI", "Fe"],
+    "category": "电解质",
+    "defaultUnit": "μmol/L",
+    "conversions": { "μmol/L": 1, "μg/dL": 0.179 },
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 11, "max": 30, "text": "11–30" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 9, "max": 27, "text": "9–27" }
+    ]
+  }
+]

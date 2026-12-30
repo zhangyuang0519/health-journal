@@ -1,0 +1,118 @@
+[
+  {
+    "code": "SBP",
+    "name": "收缩压",
+    "aliases": ["高压", "收缩压(SBP)", "SBP"],
+    "category": "体格与生命体征",
+    "defaultUnit": "mmHg",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 90, "max": 139, "text": "90–139" }]
+  },
+  {
+    "code": "DBP",
+    "name": "舒张压",
+    "aliases": ["低压", "舒张压(DBP)", "DBP"],
+    "category": "体格与生命体征",
+    "defaultUnit": "mmHg",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 60, "max": 89, "text": "60–89" }]
+  },
+  {
+    "code": "HR",
+    "name": "心率",
+    "aliases": ["脉搏", "心率(HR)", "HR", "PR"],
+    "category": "体格与生命体征",
+    "defaultUnit": "次/分",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 60, "max": 100, "text": "60–100" }]
+  },
+  {
+    "code": "BT",
+    "name": "体温",
+    "aliases": ["腋温", "体温(BT)", "BT", "TEMP"],
+    "category": "体格与生命体征",
+    "defaultUnit": "℃",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "min": 36.0, "max": 37.0, "text": "36.0–37.0（腋温）" }]
+  },
+  {
+    "code": "RR",
+    "name": "呼吸频率",
+    "aliases": ["呼吸", "呼吸频率(RR)", "RR"],
+    "category": "体格与生命体征",
+    "defaultUnit": "次/分",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 12, "max": 20, "text": "12–20" }]
+  },
+  {
+    "code": "SPO2",
+    "name": "血氧饱和度",
+    "aliases": ["血氧", "经皮血氧饱和度", "SpO2", "SaO2"],
+    "category": "体格与生命体征",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 95, "max": 100, "text": "95–100" }]
+  },
+  {
+    "code": "BH",
+    "name": "身高",
+    "aliases": ["身高(BH)", "BH", "Height"],
+    "category": "体格与生命体征",
+    "defaultUnit": "cm",
+    "conversions": { "cm": 1, "m": 100 },
+    "isTrendable": true,
+    "refRules": []
+  },
+  {
+    "code": "BW",
+    "name": "体重",
+    "aliases": ["体重(BW)", "BW", "Weight"],
+    "category": "体格与生命体征",
+    "defaultUnit": "kg",
+    "conversions": { "kg": 1, "斤": 0.5 },
+    "isTrendable": true,
+    "refRules": []
+  },
+  {
+    "code": "BMI",
+    "name": "体重指数",
+    "aliases": ["体质指数", "身体质量指数", "BMI"],
+    "category": "体格与生命体征",
+    "defaultUnit": "kg/m²",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 18.5, "max": 23.9, "text": "18.5–23.9" }]
+  },
+  {
+    "code": "WC",
+    "name": "腰围",
+    "aliases": ["腰围(WC)", "WC"],
+    "category": "体格与生命体征",
+    "defaultUnit": "cm",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "max": 90, "text": "<90" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "max": 85, "text": "<85" }
+    ]
+  },
+  {
+    "code": "WHR",
+    "name": "腰臀比",
+    "aliases": ["腰臀比(WHR)", "WHR"],
+    "category": "体格与生命体征",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "max": 0.9, "text": "<0.9" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "max": 0.85, "text": "<0.85" }
+    ]
+  }
+]

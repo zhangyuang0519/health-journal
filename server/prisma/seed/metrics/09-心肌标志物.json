@@ -1,0 +1,99 @@
+[
+  {
+    "code": "CTNI",
+    "name": "心肌肌钙蛋白I",
+    "aliases": ["肌钙蛋白I", "高敏肌钙蛋白I", "cTnI", "hs-cTnI"],
+    "category": "心肌标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 0.04, "text": "<0.04" }]
+  },
+  {
+    "code": "CTNT",
+    "name": "心肌肌钙蛋白T",
+    "aliases": ["肌钙蛋白T", "高敏肌钙蛋白T", "cTnT", "hs-cTnT"],
+    "category": "心肌标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 0.1, "text": "<0.1" }]
+  },
+  {
+    "code": "CK",
+    "name": "肌酸激酶",
+    "aliases": ["肌酸磷酸激酶", "CK", "CPK"],
+    "category": "心肌标志物",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 50, "max": 310, "text": "50–310" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 40, "max": 200, "text": "40–200" }
+    ]
+  },
+  {
+    "code": "CK-MB",
+    "name": "肌酸激酶同工酶MB",
+    "aliases": ["肌酸激酶同工酶", "CK-MB", "CKMB"],
+    "category": "心肌标志物",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 24, "text": "0–24" }]
+  },
+  {
+    "code": "LDH",
+    "name": "乳酸脱氢酶",
+    "aliases": ["乳酸脱氢酶(LDH)", "LDH", "LD"],
+    "category": "心肌标志物",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 120, "max": 250, "text": "120–250" }]
+  },
+  {
+    "code": "HBDH",
+    "name": "α-羟丁酸脱氢酶",
+    "aliases": ["羟丁酸脱氢酶", "α-HBDH", "HBDH"],
+    "category": "心肌标志物",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 72, "max": 182, "text": "72–182" }]
+  },
+  {
+    "code": "MYO",
+    "name": "肌红蛋白",
+    "aliases": ["血清肌红蛋白", "MYO", "Mb"],
+    "category": "心肌标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 70, "text": "<70" }]
+  },
+  {
+    "code": "NT-PROBNP",
+    "name": "N末端B型利钠肽前体",
+    "aliases": ["NT-proBNP", "氨基末端脑钠肽前体", "脑钠肽前体"],
+    "category": "心肌标志物",
+    "defaultUnit": "pg/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "all", "ageMin": 18, "ageMax": 49, "max": 125, "text": "<125" },
+      { "sex": "all", "ageMin": 50, "ageMax": 74, "max": 450, "text": "<450" },
+      { "sex": "all", "ageMin": 75, "ageMax": 150, "max": 900, "text": "<900" }
+    ]
+  },
+  {
+    "code": "BNP",
+    "name": "B型利钠肽",
+    "aliases": ["脑钠肽", "脑利钠肽", "BNP"],
+    "category": "心肌标志物",
+    "defaultUnit": "pg/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 100, "text": "<100" }]
+  }
+]

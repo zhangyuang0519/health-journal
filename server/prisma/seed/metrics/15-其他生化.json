@@ -1,0 +1,42 @@
+[
+  {
+    "code": "HCY",
+    "name": "同型半胱氨酸",
+    "aliases": ["高同型半胱氨酸", "同型半胱氨酸(HCY)", "HCY"],
+    "category": "其他生化",
+    "defaultUnit": "μmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 15, "text": "<15" }]
+  },
+  {
+    "code": "AMY",
+    "name": "血淀粉酶",
+    "aliases": ["淀粉酶", "血清淀粉酶", "AMY", "AMS"],
+    "category": "其他生化",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 35, "max": 135, "text": "35–135" }]
+  },
+  {
+    "code": "LIP",
+    "name": "血脂肪酶",
+    "aliases": ["脂肪酶", "血清脂肪酶", "LIP", "LPS"],
+    "category": "其他生化",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 13, "max": 60, "text": "13–60" }]
+  },
+  {
+    "code": "LAC",
+    "name": "血乳酸",
+    "aliases": ["乳酸", "血清乳酸", "LAC", "Lactate"],
+    "category": "其他生化",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.111 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.5, "max": 2.2, "text": "0.5–2.2" }]
+  }
+]

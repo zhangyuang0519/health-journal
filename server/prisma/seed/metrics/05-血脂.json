@@ -1,0 +1,82 @@
+[
+  {
+    "code": "TC",
+    "name": "总胆固醇",
+    "aliases": ["血清总胆固醇", "胆固醇", "TC", "CHO", "CHOL"],
+    "category": "血脂",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.02586 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 5.2, "text": "<5.2" }]
+  },
+  {
+    "code": "TG",
+    "name": "甘油三酯",
+    "aliases": ["三酰甘油", "甘油三脂", "TG", "TRIG"],
+    "category": "血脂",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.01129 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 1.7, "text": "<1.7" }]
+  },
+  {
+    "code": "HDL-C",
+    "name": "高密度脂蛋白胆固醇",
+    "aliases": ["高密度脂蛋白", "HDL-C", "HDL"],
+    "category": "血脂",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.02586 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.0, "text": "≥1.0" }]
+  },
+  {
+    "code": "LDL-C",
+    "name": "低密度脂蛋白胆固醇",
+    "aliases": ["低密度脂蛋白", "LDL-C", "LDL"],
+    "category": "血脂",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.02586 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 3.4, "text": "<3.4" }]
+  },
+  {
+    "code": "NON-HDL-C",
+    "name": "非高密度脂蛋白胆固醇",
+    "aliases": ["非HDL胆固醇", "非高密度脂蛋白", "non-HDL-C"],
+    "category": "血脂",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.02586 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 4.1, "text": "<4.1" }]
+  },
+  {
+    "code": "APOA1",
+    "name": "载脂蛋白A1",
+    "aliases": ["载脂蛋白A-I", "载脂蛋白A", "ApoA1", "ApoA-I"],
+    "category": "血脂",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.0, "max": 1.6, "text": "1.0–1.6" }]
+  },
+  {
+    "code": "APOB",
+    "name": "载脂蛋白B",
+    "aliases": ["载脂蛋白-B", "ApoB"],
+    "category": "血脂",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.6, "max": 1.1, "text": "0.6–1.1" }]
+  },
+  {
+    "code": "LPA",
+    "name": "脂蛋白(a)",
+    "aliases": ["脂蛋白a", "Lp(a)", "LPA"],
+    "category": "血脂",
+    "defaultUnit": "mg/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 300, "text": "<300" }]
+  }
+]

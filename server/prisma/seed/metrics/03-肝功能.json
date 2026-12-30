@@ -1,0 +1,174 @@
+[
+  {
+    "code": "ALT",
+    "name": "丙氨酸氨基转移酶",
+    "aliases": ["谷丙转氨酶", "丙氨酸转氨酶", "GPT", "ALT", "丙氨酸氨基转移酶(ALT)"],
+    "category": "肝功能",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 9, "max": 50, "text": "9–50" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 7, "max": 40, "text": "7–40" }
+    ]
+  },
+  {
+    "code": "AST",
+    "name": "天门冬氨酸氨基转移酶",
+    "aliases": ["谷草转氨酶", "天冬氨酸氨基转移酶", "GOT", "AST", "天门冬氨酸氨基转移酶(AST)"],
+    "category": "肝功能",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 15, "max": 40, "text": "15–40" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 13, "max": 35, "text": "13–35" }
+    ]
+  },
+  {
+    "code": "ALP",
+    "name": "碱性磷酸酶",
+    "aliases": ["碱性磷酸酶(ALP)", "ALP", "AKP"],
+    "category": "肝功能",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 45, "max": 125, "text": "45–125" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 35, "max": 100, "text": "35–100" }
+    ]
+  },
+  {
+    "code": "GGT",
+    "name": "γ-谷氨酰转移酶",
+    "aliases": ["谷氨酰转肽酶", "γ-谷氨酰转肽酶", "谷氨酰基转移酶", "γ-GT", "r-GT", "GGT"],
+    "category": "肝功能",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 10, "max": 60, "text": "10–60" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 7, "max": 45, "text": "7–45" }
+    ]
+  },
+  {
+    "code": "TBIL",
+    "name": "总胆红素",
+    "aliases": ["血清总胆红素", "胆红素", "T-BIL", "TBIL"],
+    "category": "肝功能",
+    "defaultUnit": "μmol/L",
+    "conversions": { "μmol/L": 1, "mg/dL": 17.104 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 3.4, "max": 20.5, "text": "3.4–20.5" }]
+  },
+  {
+    "code": "DBIL",
+    "name": "直接胆红素",
+    "aliases": ["结合胆红素", "D-BIL", "DBIL"],
+    "category": "肝功能",
+    "defaultUnit": "μmol/L",
+    "conversions": { "μmol/L": 1, "mg/dL": 17.104 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 6.8, "text": "0–6.8" }]
+  },
+  {
+    "code": "IBIL",
+    "name": "间接胆红素",
+    "aliases": ["非结合胆红素", "I-BIL", "IBIL"],
+    "category": "肝功能",
+    "defaultUnit": "μmol/L",
+    "conversions": { "μmol/L": 1, "mg/dL": 17.104 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.7, "max": 13.7, "text": "1.7–13.7" }]
+  },
+  {
+    "code": "TP",
+    "name": "总蛋白",
+    "aliases": ["血清总蛋白", "总蛋白(TP)", "TP"],
+    "category": "肝功能",
+    "defaultUnit": "g/L",
+    "conversions": { "g/L": 1, "g/dL": 10 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 65, "max": 85, "text": "65–85" }]
+  },
+  {
+    "code": "ALB",
+    "name": "白蛋白",
+    "aliases": ["血清白蛋白", "清蛋白", "ALB"],
+    "category": "肝功能",
+    "defaultUnit": "g/L",
+    "conversions": { "g/L": 1, "g/dL": 10 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 40, "max": 55, "text": "40–55" }]
+  },
+  {
+    "code": "GLB",
+    "name": "球蛋白",
+    "aliases": ["血清球蛋白", "球蛋白(GLB)", "GLB", "GLO"],
+    "category": "肝功能",
+    "defaultUnit": "g/L",
+    "conversions": { "g/L": 1, "g/dL": 10 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 20, "max": 40, "text": "20–40" }]
+  },
+  {
+    "code": "A-G",
+    "name": "白蛋白/球蛋白比值",
+    "aliases": ["白球比", "白蛋白球蛋白比值", "A/G"],
+    "category": "肝功能",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.2, "max": 2.4, "text": "1.2–2.4" }]
+  },
+  {
+    "code": "TBA",
+    "name": "总胆汁酸",
+    "aliases": ["血清总胆汁酸", "TBA"],
+    "category": "肝功能",
+    "defaultUnit": "μmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 10, "text": "0–10" }]
+  },
+  {
+    "code": "CHE",
+    "name": "胆碱酯酶",
+    "aliases": ["血清胆碱酯酶", "CHE", "CHS"],
+    "category": "肝功能",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 5000, "max": 12000, "text": "5000–12000" }]
+  },
+  {
+    "code": "PA",
+    "name": "前白蛋白",
+    "aliases": ["血清前白蛋白", "PAAG"],
+    "category": "肝功能",
+    "defaultUnit": "mg/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 200, "max": 400, "text": "200–400" }]
+  },
+  {
+    "code": "AFU",
+    "name": "α-L-岩藻糖苷酶",
+    "aliases": ["岩藻糖苷酶", "α-L-岩藻糖苷酶(AFU)", "AFU"],
+    "category": "肝功能",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 40, "text": "0–40" }]
+  },
+  {
+    "code": "ADA",
+    "name": "腺苷脱氨酶",
+    "aliases": ["血清腺苷脱氨酶", "ADA"],
+    "category": "肝功能",
+    "defaultUnit": "U/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 25, "text": "0–25" }]
+  }
+]

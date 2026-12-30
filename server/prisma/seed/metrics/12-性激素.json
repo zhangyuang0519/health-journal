@@ -1,0 +1,80 @@
+[
+  {
+    "code": "FSH",
+    "name": "促卵泡生成素",
+    "aliases": ["促卵泡激素", "卵泡刺激素", "FSH"],
+    "category": "性激素",
+    "defaultUnit": "mIU/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 1.5, "max": 12.4, "text": "1.5–12.4" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "text": "卵泡期 3.5–12.5；排卵期 4.7–21.5；黄体期 1.7–7.7；绝经后 25.8–134.8" }
+    ]
+  },
+  {
+    "code": "LH",
+    "name": "促黄体生成素",
+    "aliases": ["黄体生成素", "LH"],
+    "category": "性激素",
+    "defaultUnit": "mIU/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 1.7, "max": 8.6, "text": "1.7–8.6" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "text": "卵泡期 2.4–12.6；排卵期 14.0–95.6；黄体期 1.0–11.4；绝经后 7.7–58.5" }
+    ]
+  },
+  {
+    "code": "PRL",
+    "name": "泌乳素",
+    "aliases": ["催乳素", "PRL"],
+    "category": "性激素",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 4.0, "max": 15.2, "text": "4.0–15.2" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 4.8, "max": 23.3, "text": "4.8–23.3" }
+    ]
+  },
+  {
+    "code": "E2",
+    "name": "雌二醇",
+    "aliases": ["雌二醇(E2)", "E2", "Estradiol"],
+    "category": "性激素",
+    "defaultUnit": "pmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 41, "max": 159, "text": "41–159" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "text": "卵泡期 46–607；排卵期 315–1828；黄体期 161–774；绝经后 <201" }
+    ]
+  },
+  {
+    "code": "P4",
+    "name": "孕酮",
+    "aliases": ["黄体酮", "孕酮(P)", "Prog"],
+    "category": "性激素",
+    "defaultUnit": "nmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 0.3, "max": 1.0, "text": "0.3–1.0" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "text": "卵泡期 0.6–1.9；排卵期 2.4–9.4；黄体期 5.3–86.0；绝经后 <2.5" }
+    ]
+  },
+  {
+    "code": "T",
+    "name": "睾酮",
+    "aliases": ["总睾酮", "睾酮(T)", "T", "Testosterone"],
+    "category": "性激素",
+    "defaultUnit": "nmol/L",
+    "conversions": { "nmol/L": 1, "ng/dL": 0.0347 },
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 8.6, "max": 29.0, "text": "8.6–29.0" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 0.29, "max": 1.67, "text": "0.29–1.67" }
+    ]
+  }
+]

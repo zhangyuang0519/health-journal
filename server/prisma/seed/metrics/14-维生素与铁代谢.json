@@ -1,0 +1,55 @@
+[
+  {
+    "code": "25-OH-VD",
+    "name": "25-羟维生素D",
+    "aliases": ["维生素D", "25-羟基维生素D", "25(OH)D", "25-OH-VD", "VD"],
+    "category": "维生素与铁代谢",
+    "defaultUnit": "ng/mL",
+    "conversions": { "ng/mL": 1, "nmol/L": 0.4 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 30, "text": "≥30（充足）" }]
+  },
+  {
+    "code": "VB12",
+    "name": "维生素B12",
+    "aliases": ["维生素B12(VB12)", "VB12", "VitB12"],
+    "category": "维生素与铁代谢",
+    "defaultUnit": "pmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 133, "max": 675, "text": "133–675" }]
+  },
+  {
+    "code": "FA",
+    "name": "叶酸",
+    "aliases": ["血清叶酸", "FA", "Folate"],
+    "category": "维生素与铁代谢",
+    "defaultUnit": "nmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 7, "max": 46, "text": "7–46" }]
+  },
+  {
+    "code": "SF",
+    "name": "铁蛋白",
+    "aliases": ["血清铁蛋白", "SF", "Ferritin"],
+    "category": "维生素与铁代谢",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 30, "max": 400, "text": "30–400" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 15, "max": 150, "text": "15–150" }
+    ]
+  },
+  {
+    "code": "TIBC",
+    "name": "总铁结合力",
+    "aliases": ["血清总铁结合力", "TIBC"],
+    "category": "维生素与铁代谢",
+    "defaultUnit": "μmol/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 45, "max": 75, "text": "45–75" }]
+  }
+]

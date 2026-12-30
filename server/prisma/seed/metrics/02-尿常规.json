@@ -1,0 +1,172 @@
+[
+  {
+    "code": "U-PRO",
+    "name": "尿蛋白",
+    "aliases": ["尿蛋白定性", "蛋白质", "PRO", "U-PRO"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "U-GLU",
+    "name": "尿糖",
+    "aliases": ["尿葡萄糖", "GLU-U", "U-GLU"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "U-KET",
+    "name": "尿酮体",
+    "aliases": ["酮体", "KET", "U-KET"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "U-BLD",
+    "name": "尿隐血",
+    "aliases": ["尿潜血", "隐血", "潜血", "BLD", "U-BLD"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "U-LEU",
+    "name": "尿白细胞酯酶",
+    "aliases": ["尿白细胞", "白细胞(尿)", "白细胞酯酶", "LEU", "U-LEU"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "U-NIT",
+    "name": "尿亚硝酸盐",
+    "aliases": ["亚硝酸盐", "亚硝酸盐(尿)", "NIT", "U-NIT"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "U-PH",
+    "name": "尿酸碱度",
+    "aliases": ["尿pH", "酸碱度(尿)", "pH(U)", "U-PH"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "min": 4.5, "max": 8.0, "text": "4.5–8.0" }]
+  },
+  {
+    "code": "U-SG",
+    "name": "尿比重",
+    "aliases": ["比重", "SG", "U-SG"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "min": 1.003, "max": 1.03, "text": "1.003–1.030" }]
+  },
+  {
+    "code": "U-URO",
+    "name": "尿胆原",
+    "aliases": ["尿胆元", "URO", "U-URO"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性～弱阳性" }]
+  },
+  {
+    "code": "U-BIL",
+    "name": "尿胆红素",
+    "aliases": ["胆红素(尿)", "BIL-U", "U-BIL"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "U-RBC",
+    "name": "尿红细胞计数",
+    "aliases": ["尿红细胞", "尿红细胞数", "红细胞(尿镜检)", "RBC-U", "U-RBC"],
+    "category": "尿常规",
+    "defaultUnit": "/HPF",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "min": 0, "max": 3, "text": "0–3/HPF" }]
+  },
+  {
+    "code": "U-WBC",
+    "name": "尿白细胞计数",
+    "aliases": ["尿白细胞数", "白细胞(尿镜检)", "WBC-U", "U-WBC"],
+    "category": "尿常规",
+    "defaultUnit": "/HPF",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "min": 0, "max": 5, "text": "0–5/HPF" }]
+  },
+  {
+    "code": "U-CAST",
+    "name": "尿管型",
+    "aliases": ["管型", "管型(尿)", "CAST", "U-CAST"],
+    "category": "尿常规",
+    "defaultUnit": "/LPF",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "min": 0, "max": 1, "text": "0–1/LPF（偶见透明管型）" }]
+  },
+  {
+    "code": "U-CRYSTAL",
+    "name": "尿结晶",
+    "aliases": ["结晶", "结晶(尿)", "U-CRYSTAL"],
+    "category": "尿常规",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "ALB-U",
+    "name": "尿微量白蛋白",
+    "aliases": ["微量白蛋白", "尿白蛋白", "mALB", "MAU"],
+    "category": "尿常规",
+    "defaultUnit": "mg/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 30, "text": "<30" }]
+  },
+  {
+    "code": "UACR",
+    "name": "尿白蛋白/肌酐比值",
+    "aliases": ["尿白蛋白肌酐比", "尿微量白蛋白/肌酐比值", "ACR", "UACR"],
+    "category": "尿常规",
+    "defaultUnit": "mg/g",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 30, "text": "<30" }]
+  },
+  {
+    "code": "U-PRO-24H",
+    "name": "24小时尿蛋白定量",
+    "aliases": ["24h尿蛋白定量", "尿蛋白定量", "24小时尿蛋白", "UPRO-24H"],
+    "category": "尿常规",
+    "defaultUnit": "mg/24h",
+    "conversions": { "mg/24h": 1, "g/24h": 1000 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 150, "text": "<150" }]
+  }
+]

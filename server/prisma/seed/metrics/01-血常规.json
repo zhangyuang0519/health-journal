@@ -1,0 +1,261 @@
+[
+  {
+    "code": "WBC",
+    "name": "白细胞计数",
+    "aliases": ["白细胞", "白细胞数", "白细胞总数", "WBC", "白细胞计数(WBC)"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": { "10^9/L": 1, "/μL": 0.001 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 3.5, "max": 9.5, "text": "3.5–9.5" }]
+  },
+  {
+    "code": "RBC",
+    "name": "红细胞计数",
+    "aliases": ["红细胞", "红细胞数", "RBC"],
+    "category": "血常规",
+    "defaultUnit": "10^12/L",
+    "conversions": { "10^12/L": 1 },
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 4.3, "max": 5.8, "text": "4.3–5.8" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 3.8, "max": 5.1, "text": "3.8–5.1" }
+    ]
+  },
+  {
+    "code": "HGB",
+    "name": "血红蛋白",
+    "aliases": ["血红蛋白浓度", "血色素", "Hb", "HGB"],
+    "category": "血常规",
+    "defaultUnit": "g/L",
+    "conversions": { "g/L": 1, "g/dL": 10 },
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 130, "max": 175, "text": "130–175" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 115, "max": 150, "text": "115–150" }
+    ]
+  },
+  {
+    "code": "HCT",
+    "name": "红细胞比容",
+    "aliases": ["血细胞比容", "红细胞压积", "HCT", "PCV"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 40, "max": 50, "text": "40–50" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 35, "max": 45, "text": "35–45" }
+    ]
+  },
+  {
+    "code": "MCV",
+    "name": "平均红细胞体积",
+    "aliases": ["MCV"],
+    "category": "血常规",
+    "defaultUnit": "fL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 82, "max": 100, "text": "82–100" }]
+  },
+  {
+    "code": "MCH",
+    "name": "平均红细胞血红蛋白含量",
+    "aliases": ["平均红细胞血红蛋白量", "MCH"],
+    "category": "血常规",
+    "defaultUnit": "pg",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 27, "max": 34, "text": "27–34" }]
+  },
+  {
+    "code": "MCHC",
+    "name": "平均红细胞血红蛋白浓度",
+    "aliases": ["MCHC"],
+    "category": "血常规",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 316, "max": 354, "text": "316–354" }]
+  },
+  {
+    "code": "RDW-CV",
+    "name": "红细胞分布宽度变异系数",
+    "aliases": ["红细胞分布宽度(CV)", "红细胞分布宽度", "RDW-CV", "RDW"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 11.5, "max": 14.5, "text": "11.5–14.5" }]
+  },
+  {
+    "code": "RDW-SD",
+    "name": "红细胞分布宽度标准差",
+    "aliases": ["RDW-SD"],
+    "category": "血常规",
+    "defaultUnit": "fL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 39, "max": 46, "text": "39–46" }]
+  },
+  {
+    "code": "PLT",
+    "name": "血小板计数",
+    "aliases": ["血小板", "血小板数", "PLT"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": { "10^9/L": 1, "/μL": 0.001 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 125, "max": 350, "text": "125–350" }]
+  },
+  {
+    "code": "MPV",
+    "name": "平均血小板体积",
+    "aliases": ["MPV"],
+    "category": "血常规",
+    "defaultUnit": "fL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 7.4, "max": 12.5, "text": "7.4–12.5" }]
+  },
+  {
+    "code": "PDW",
+    "name": "血小板分布宽度",
+    "aliases": ["PDW"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 9, "max": 17, "text": "9–17" }]
+  },
+  {
+    "code": "PLTCT",
+    "name": "血小板压积",
+    "aliases": ["血小板比容", "血小板压积(PCT)", "PLTCT"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.108, "max": 0.282, "text": "0.108–0.282" }]
+  },
+  {
+    "code": "NEUT%",
+    "name": "中性粒细胞百分比",
+    "aliases": ["中性粒细胞比例", "中性粒细胞%", "NEUT%", "NE%"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 40, "max": 75, "text": "40–75" }]
+  },
+  {
+    "code": "NEUT#",
+    "name": "中性粒细胞绝对值",
+    "aliases": ["中性粒细胞计数", "中性粒细胞绝对值", "NEUT#", "NEUT绝对值"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.8, "max": 6.3, "text": "1.8–6.3" }]
+  },
+  {
+    "code": "LYMPH%",
+    "name": "淋巴细胞百分比",
+    "aliases": ["淋巴细胞比例", "淋巴细胞%", "LYMPH%", "LY%"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 20, "max": 50, "text": "20–50" }]
+  },
+  {
+    "code": "LYMPH#",
+    "name": "淋巴细胞绝对值",
+    "aliases": ["淋巴细胞计数", "淋巴细胞绝对值", "LYMPH#"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.1, "max": 3.2, "text": "1.1–3.2" }]
+  },
+  {
+    "code": "MONO%",
+    "name": "单核细胞百分比",
+    "aliases": ["单核细胞比例", "单核细胞%", "MONO%", "MO%"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 3, "max": 10, "text": "3–10" }]
+  },
+  {
+    "code": "MONO#",
+    "name": "单核细胞绝对值",
+    "aliases": ["单核细胞计数", "单核细胞绝对值", "MONO#"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.1, "max": 0.6, "text": "0.1–0.6" }]
+  },
+  {
+    "code": "EO%",
+    "name": "嗜酸性粒细胞百分比",
+    "aliases": ["嗜酸粒细胞比例", "嗜酸性粒细胞比例", "EO%", "EOS%"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.4, "max": 8, "text": "0.4–8" }]
+  },
+  {
+    "code": "EO#",
+    "name": "嗜酸性粒细胞绝对值",
+    "aliases": ["嗜酸性粒细胞计数", "嗜酸性粒细胞绝对值", "EO#", "EOS#"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.02, "max": 0.52, "text": "0.02–0.52" }]
+  },
+  {
+    "code": "BASO%",
+    "name": "嗜碱性粒细胞百分比",
+    "aliases": ["嗜碱粒细胞比例", "嗜碱性粒细胞比例", "BASO%", "BAS%"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 1, "text": "0–1" }]
+  },
+  {
+    "code": "BASO#",
+    "name": "嗜碱性粒细胞绝对值",
+    "aliases": ["嗜碱性粒细胞计数", "嗜碱性粒细胞绝对值", "BASO#", "BAS#"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 0.06, "text": "0–0.06" }]
+  },
+  {
+    "code": "RET%",
+    "name": "网织红细胞百分比",
+    "aliases": ["网织红细胞比例", "网织红细胞百分比", "RET%"],
+    "category": "血常规",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.5, "max": 1.5, "text": "0.5–1.5" }]
+  },
+  {
+    "code": "RET#",
+    "name": "网织红细胞绝对值",
+    "aliases": ["网织红细胞计数", "网织红细胞绝对值", "RET#"],
+    "category": "血常规",
+    "defaultUnit": "10^9/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 24, "max": 84, "text": "24–84" }]
+  }
+]

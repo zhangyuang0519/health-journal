@@ -1,0 +1,92 @@
+[
+  {
+    "code": "PT",
+    "name": "凝血酶原时间",
+    "aliases": ["凝血酶原时间(PT)", "PT"],
+    "category": "凝血功能",
+    "defaultUnit": "s",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 11, "max": 14, "text": "11–14" }]
+  },
+  {
+    "code": "INR",
+    "name": "国际标准化比值",
+    "aliases": ["凝血酶原时间国际标准化比值", "INR"],
+    "category": "凝血功能",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.8, "max": 1.2, "text": "0.8–1.2（未抗凝）" }]
+  },
+  {
+    "code": "APTT",
+    "name": "活化部分凝血活酶时间",
+    "aliases": ["部分凝血活酶时间", "APTT"],
+    "category": "凝血功能",
+    "defaultUnit": "s",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 25, "max": 37, "text": "25–37" }]
+  },
+  {
+    "code": "TT",
+    "name": "凝血酶时间",
+    "aliases": ["凝血酶时间(TT)", "TT"],
+    "category": "凝血功能",
+    "defaultUnit": "s",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 14, "max": 21, "text": "14–21" }]
+  },
+  {
+    "code": "FIB",
+    "name": "纤维蛋白原",
+    "aliases": ["纤维蛋白原(FIB)", "Fib"],
+    "category": "凝血功能",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 2.0, "max": 4.0, "text": "2.0–4.0" }]
+  },
+  {
+    "code": "D-D",
+    "name": "D-二聚体",
+    "aliases": ["D二聚体", "D-Dimer", "D-D"],
+    "category": "凝血功能",
+    "defaultUnit": "mg/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 0.5, "text": "<0.5（FEU）" }]
+  },
+  {
+    "code": "FDP",
+    "name": "纤维蛋白(原)降解产物",
+    "aliases": ["纤维蛋白降解产物", "纤维蛋白原降解产物", "FDP"],
+    "category": "凝血功能",
+    "defaultUnit": "μg/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 5, "text": "<5" }]
+  },
+  {
+    "code": "AT-III",
+    "name": "抗凝血酶III",
+    "aliases": ["抗凝血酶3", "抗凝血酶", "AT-III", "AT3"],
+    "category": "凝血功能",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 80, "max": 120, "text": "80–120" }]
+  },
+  {
+    "code": "PTA",
+    "name": "凝血酶原活动度",
+    "aliases": ["凝血酶原活动度(PTA)", "PTA"],
+    "category": "凝血功能",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 70, "max": 130, "text": "70–130" }]
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "code": "GLU",
+    "name": "空腹血糖",
+    "aliases": ["血糖", "葡萄糖", "空腹葡萄糖", "GLU", "FPG", "FBG"],
+    "category": "血糖",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.0555 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 3.9, "max": 6.1, "text": "3.9–6.1" }]
+  },
+  {
+    "code": "2HPG",
+    "name": "餐后2小时血糖",
+    "aliases": ["餐后两小时血糖", "餐后血糖", "2hPG", "PPG"],
+    "category": "血糖",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.0555 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 7.8, "text": "<7.8" }]
+  },
+  {
+    "code": "HBA1C",
+    "name": "糖化血红蛋白",
+    "aliases": ["糖化血红蛋白A1c", "HbA1c", "GHb", "A1c"],
+    "category": "血糖",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 4.0, "max": 6.0, "text": "4.0–6.0" }]
+  },
+  {
+    "code": "GA",
+    "name": "糖化白蛋白",
+    "aliases": ["糖化血清白蛋白", "GA"],
+    "category": "血糖",
+    "defaultUnit": "%",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 11, "max": 17, "text": "11–17" }]
+  },
+  {
+    "code": "INS",
+    "name": "空腹胰岛素",
+    "aliases": ["胰岛素", "空腹胰岛素", "INS", "FINS"],
+    "category": "血糖",
+    "defaultUnit": "mIU/L",
+    "conversions": { "mIU/L": 1, "μIU/mL": 1 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 2.6, "max": 24.9, "text": "2.6–24.9" }]
+  },
+  {
+    "code": "C-P",
+    "name": "空腹C肽",
+    "aliases": ["C肽", "C-肽", "C-P", "CP"],
+    "category": "血糖",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.1, "max": 4.4, "text": "1.1–4.4" }]
+  }
+]

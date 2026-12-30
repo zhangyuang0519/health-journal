@@ -1,0 +1,145 @@
+[
+  {
+    "code": "CRP",
+    "name": "C反应蛋白",
+    "aliases": ["C-反应蛋白", "反应蛋白", "CRP"],
+    "category": "炎症与免疫",
+    "defaultUnit": "mg/L",
+    "conversions": { "mg/L": 1, "mg/dL": 10 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0, "max": 10, "text": "0–10" }]
+  },
+  {
+    "code": "HS-CRP",
+    "name": "超敏C反应蛋白",
+    "aliases": ["高敏C反应蛋白", "hs-CRP", "hsCRP"],
+    "category": "炎症与免疫",
+    "defaultUnit": "mg/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 3, "text": "<3" }]
+  },
+  {
+    "code": "PCT",
+    "name": "降钙素原",
+    "aliases": ["降钙素原(PCT)", "PCT"],
+    "category": "炎症与免疫",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 0.05, "text": "<0.05" }]
+  },
+  {
+    "code": "IL-6",
+    "name": "白细胞介素6",
+    "aliases": ["白介素6", "白介素-6", "IL-6"],
+    "category": "炎症与免疫",
+    "defaultUnit": "pg/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 7, "text": "<7" }]
+  },
+  {
+    "code": "ESR",
+    "name": "红细胞沉降率",
+    "aliases": ["血沉", "ESR"],
+    "category": "炎症与免疫",
+    "defaultUnit": "mm/h",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 0, "max": 15, "text": "0–15" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 0, "max": 20, "text": "0–20" }
+    ]
+  },
+  {
+    "code": "ASO",
+    "name": "抗链球菌溶血素O",
+    "aliases": ["抗链O", "抗O", "ASO"],
+    "category": "炎症与免疫",
+    "defaultUnit": "IU/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 200, "text": "<200" }]
+  },
+  {
+    "code": "RF",
+    "name": "类风湿因子",
+    "aliases": ["类风湿因子(RF)", "RF"],
+    "category": "炎症与免疫",
+    "defaultUnit": "IU/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 20, "text": "<20" }]
+  },
+  {
+    "code": "IGG",
+    "name": "免疫球蛋白G",
+    "aliases": ["IgG"],
+    "category": "炎症与免疫",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 7.0, "max": 16.0, "text": "7.0–16.0" }]
+  },
+  {
+    "code": "IGA",
+    "name": "免疫球蛋白A",
+    "aliases": ["IgA"],
+    "category": "炎症与免疫",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.7, "max": 4.0, "text": "0.7–4.0" }]
+  },
+  {
+    "code": "IGM",
+    "name": "免疫球蛋白M",
+    "aliases": ["IgM"],
+    "category": "炎症与免疫",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.4, "max": 2.3, "text": "0.4–2.3" }]
+  },
+  {
+    "code": "IGE",
+    "name": "免疫球蛋白E",
+    "aliases": ["总IgE", "IgE"],
+    "category": "炎症与免疫",
+    "defaultUnit": "IU/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 100, "text": "<100" }]
+  },
+  {
+    "code": "C3",
+    "name": "补体C3",
+    "aliases": ["补体C3(C3)", "C3"],
+    "category": "炎症与免疫",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.9, "max": 1.8, "text": "0.9–1.8" }]
+  },
+  {
+    "code": "C4",
+    "name": "补体C4",
+    "aliases": ["补体C4(C4)", "C4"],
+    "category": "炎症与免疫",
+    "defaultUnit": "g/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.1, "max": 0.4, "text": "0.10–0.40" }]
+  },
+  {
+    "code": "ANA",
+    "name": "抗核抗体",
+    "aliases": ["抗核抗体(ANA)", "ANA"],
+    "category": "炎症与免疫",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性（滴度<1:80）" }]
+  }
+]

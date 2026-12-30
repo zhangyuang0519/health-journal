@@ -1,0 +1,78 @@
+[
+  {
+    "code": "CREA",
+    "name": "肌酐",
+    "aliases": ["血肌酐", "血清肌酐", "肌酐(血清)", "Cr", "SCr", "CREA"],
+    "category": "肾功能",
+    "defaultUnit": "μmol/L",
+    "conversions": { "μmol/L": 1, "mg/dL": 88.4 },
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 57, "max": 97, "text": "57–97" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 41, "max": 73, "text": "41–73" }
+    ]
+  },
+  {
+    "code": "BUN",
+    "name": "尿素氮",
+    "aliases": ["尿素", "血清尿素", "UREA", "BUN"],
+    "category": "肾功能",
+    "defaultUnit": "mmol/L",
+    "conversions": { "mmol/L": 1, "mg/dL": 0.357 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 3.1, "max": 8.0, "text": "3.1–8.0" }]
+  },
+  {
+    "code": "UA",
+    "name": "尿酸",
+    "aliases": ["血尿酸", "血清尿酸", "SUA", "UA"],
+    "category": "肾功能",
+    "defaultUnit": "μmol/L",
+    "conversions": { "μmol/L": 1, "mg/dL": 59.48 },
+    "isTrendable": true,
+    "refRules": [
+      { "sex": "male", "ageMin": 18, "ageMax": 150, "min": 208, "max": 428, "text": "208–428" },
+      { "sex": "female", "ageMin": 18, "ageMax": 150, "min": 155, "max": 357, "text": "155–357" }
+    ]
+  },
+  {
+    "code": "eGFR",
+    "name": "估算肾小球滤过率",
+    "aliases": ["肾小球滤过率", "eGFR", "GFR"],
+    "category": "肾功能",
+    "defaultUnit": "mL/min/1.73m²",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 90, "text": "≥90" }]
+  },
+  {
+    "code": "CysC",
+    "name": "胱抑素C",
+    "aliases": ["半胱氨酸蛋白酶抑制剂C", "CysC", "Cys-C", "Cys C"],
+    "category": "肾功能",
+    "defaultUnit": "mg/L",
+    "conversions": { "mg/L": 1, "mg/dL": 10 },
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 0.55, "max": 1.05, "text": "0.55–1.05" }]
+  },
+  {
+    "code": "B2-MG",
+    "name": "血清β2微球蛋白",
+    "aliases": ["β2微球蛋白", "β2-微球蛋白", "B2M", "β2-MG"],
+    "category": "肾功能",
+    "defaultUnit": "mg/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "min": 1.0, "max": 3.0, "text": "1.0–3.0" }]
+  },
+  {
+    "code": "U-B2-MG",
+    "name": "尿β2微球蛋白",
+    "aliases": ["尿β2-微球蛋白", "尿β2-MG", "U-B2M"],
+    "category": "肾功能",
+    "defaultUnit": "mg/L",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 0.3, "text": "<0.3" }]
+  }
+]

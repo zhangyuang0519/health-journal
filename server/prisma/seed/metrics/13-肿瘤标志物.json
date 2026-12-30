@@ -1,0 +1,102 @@
+[
+  {
+    "code": "AFP",
+    "name": "甲胎蛋白",
+    "aliases": ["甲胎蛋白(AFP)", "AFP"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 20, "text": "<20" }]
+  },
+  {
+    "code": "CEA",
+    "name": "癌胚抗原",
+    "aliases": ["癌胚抗原(CEA)", "CEA"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 5, "text": "<5" }]
+  },
+  {
+    "code": "CA125",
+    "name": "糖类抗原125",
+    "aliases": ["糖类抗原CA125", "CA125", "CA-125"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "U/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 35, "text": "<35" }]
+  },
+  {
+    "code": "CA15-3",
+    "name": "糖类抗原15-3",
+    "aliases": ["糖类抗原CA15-3", "CA15-3", "CA153"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "U/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 25, "text": "<25" }]
+  },
+  {
+    "code": "CA19-9",
+    "name": "糖类抗原19-9",
+    "aliases": ["糖类抗原CA19-9", "CA19-9", "CA199"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "U/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 37, "text": "<37" }]
+  },
+  {
+    "code": "CA72-4",
+    "name": "糖类抗原72-4",
+    "aliases": ["糖类抗原CA72-4", "CA72-4", "CA724"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "U/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 6.9, "text": "<6.9" }]
+  },
+  {
+    "code": "CYFRA21-1",
+    "name": "细胞角蛋白19片段",
+    "aliases": ["细胞角蛋白19片段(CYFRA21-1)", "CYFRA21-1", "CYFRA211"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 3.3, "text": "<3.3" }]
+  },
+  {
+    "code": "NSE",
+    "name": "神经元特异性烯醇化酶",
+    "aliases": ["神经元特异性烯醇化酶(NSE)", "NSE"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 16.3, "text": "<16.3" }]
+  },
+  {
+    "code": "PSA",
+    "name": "前列腺特异性抗原",
+    "aliases": ["总前列腺特异性抗原", "tPSA", "PSA"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "male", "ageMin": 18, "ageMax": 150, "max": 4.0, "text": "<4.0" }]
+  },
+  {
+    "code": "SCC",
+    "name": "鳞状细胞癌抗原",
+    "aliases": ["鳞状细胞癌相关抗原", "SCC", "SCC-Ag"],
+    "category": "肿瘤标志物",
+    "defaultUnit": "ng/mL",
+    "conversions": {},
+    "isTrendable": true,
+    "refRules": [{ "sex": "all", "ageMin": 18, "ageMax": 150, "max": 1.5, "text": "<1.5" }]
+  }
+]

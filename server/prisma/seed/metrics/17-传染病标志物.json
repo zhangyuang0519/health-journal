@@ -1,0 +1,82 @@
+[
+  {
+    "code": "HBSAG",
+    "name": "乙肝表面抗原",
+    "aliases": ["乙型肝炎表面抗原", "表面抗原", "HBsAg"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "HBSAB",
+    "name": "乙肝表面抗体",
+    "aliases": ["乙型肝炎表面抗体", "表面抗体", "HBsAb", "抗-HBs"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性（接种疫苗或既往感染后可阳性）" }]
+  },
+  {
+    "code": "HBEAG",
+    "name": "乙肝e抗原",
+    "aliases": ["乙型肝炎e抗原", "HBeAg"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "HBEAB",
+    "name": "乙肝e抗体",
+    "aliases": ["乙型肝炎e抗体", "HBeAb", "抗-HBe"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "HBCAB",
+    "name": "乙肝核心抗体",
+    "aliases": ["乙型肝炎核心抗体", "HBcAb", "抗-HBc"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "ANTI-HCV",
+    "name": "丙型肝炎抗体",
+    "aliases": ["丙肝抗体", "抗-HCV", "HCV-Ab"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "TP-AB",
+    "name": "梅毒螺旋体抗体",
+    "aliases": ["梅毒抗体", "抗-TP", "TP-Ab", "TPPA"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  },
+  {
+    "code": "HIV-AB",
+    "name": "艾滋病病毒抗体",
+    "aliases": ["HIV抗体", "抗-HIV", "HIV-Ab"],
+    "category": "传染病标志物",
+    "defaultUnit": null,
+    "conversions": {},
+    "isTrendable": false,
+    "refRules": [{ "sex": "all", "ageMin": 0, "ageMax": 150, "text": "阴性" }]
+  }
+]
