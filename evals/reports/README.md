@@ -1,20 +1,39 @@
-# 报告识别评测集（待收集）
+# 报告识别评测集
 
-步骤 4 的 (c)：50~100 份**真实体检报告**，脱敏后用于评测拍照识别的准确率。
+步骤 4 的 (c)：50~100 份**真实检验/体检报告**，脱敏后用于评测拍照识别的准确率。
 
-> ⚠️ **真实报告图片与标注只保存在本地，不进公开的 GitHub 仓库**（.gitignore 已排除）。本目录入库的只有模板、说明和标准参考区间。
+> ⚠️ **真实报告图片与标注只保存在本地，不进公开的 GitHub 仓库**（.gitignore 已排除）。本目录入库的只有脚本、模板、说明和标准参考区间。
+> **已导入数据（2026-12-30）**：从公开数据集 **MedRepBench** 导入 80 份已脱敏中文检验报告（Laboratory 类，带结构化标注）→ `images/001..080`、`annotations/001..080.json`、`manifest.csv` 80 行。见下文「MedRepBench 导入说明」。
 
 ## 目录
 
 ```
 reports/
 ├── README.md
-├── manifest.csv              # 每份报告一行：来源、日期、页数、标注状态
-├── images/                   # 脱敏后的报告图片：001.jpg、002.jpg …（不入库）
-├── annotations/              # 每份报告一个 JSON：001.json（不入库）
-│   └── 000.example.json      # 标注格式示例（不是真实报告）
-└── reference_intervals.json  # 常见指标参考区间（卫生行业标准等，评测基线）
+├── manifest.csv                  # 每份报告一行：来源、日期、页数、标注状态
+├── medrepbench-selection.json    # 选用的 80 个源文件名（顺序 = 001..080）
+├── import_medrepbench.mjs        # 从 MedRepBench 导入（下载图 + 生成标注 + 写 manifest）
+├── medrepbench-meta-zhCN.csv     # 原数据集元数据（导入时下载，不入库）
+├── images/                       # 脱敏后的报告图片：001.jpg、002.jpg …（不入库）
+├── annotations/                  # 每份报告一个 JSON：001.json（不入库）
+│   └── 000.example.json          # 标注格式示例（不是真实报告）
+└── reference_intervals.json      # 常见指标参考区间（卫生行业标准等，评测基线）
 ```
+
+## MedRepBench 导入说明（2026-12-30）
+
+| 项 | 内容 |
+|---|---|
+| 数据集 | MedRepBench：https://huggingface.co/datasets/MedRepBench/MedRepBench |
+| 论文 | https://arxiv.org/abs/2508.16674 |
+| 许可 | **CC BY-NC 4.0（仅限非商业研究用途）** |
+| 原始规模 | 1,925 张去标识化中文医学报告图像：Laboratory 检验报告 819 份（带结构化指标）、Examination 检查报告 1,087 份及其他 |
+| 本次选用 | 80 份 Laboratory 报告：按指标数分层（1-2 项:10、3-5:25、6-10:25、11-20:15、21+:5），只取 ≤1.5MB；源文件名见 `medrepbench-selection.json`（顺序 = 001..080） |
+| 标注映射 | `item_name`→`name_raw`、`item_value`→`value`、`item_unit`→`unit`、`item_range`→`ref_text`、`is_abnormal`（1→abnormal / 0→normal / 空→unknown）→`flag`；`name_std` 暂空；`department`/`gender`/`age` 来自元数据 |
+| 字段缺失 | 报告日期、机构类型、拍摄形式无信息 → manifest 留空 / `unknown` |
+| 标注质量 | 数据集标注为机器解析 + 校验，未逐条人工复核 → manifest `annotated=n`，建议抽检 |
+| 复现 | `node evals/reports/import_medrepbench.mjs`（走 hf-mirror.com，已内置 429 限流退避；已下载的图会跳过） |
+| 合规提示 | 非商业许可；产品商业化后正式评测建议改用自有/授权数据。图片与标注仅本地保存，不入公开仓库 |
 
 ## 一、收集（你来做）
 
