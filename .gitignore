@@ -1,0 +1,30 @@
+# 依赖与构建产物
+node_modules/
+dist/
+coverage/
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+*.iml
+
+# 环境与密钥(只提交 .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# 日志与临时文件
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
