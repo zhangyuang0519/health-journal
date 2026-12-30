@@ -1,0 +1,66 @@
+// 健康纪 · 数据库 Schema（Prisma 7）
+// 约定见 docs/design.md 4.7 节：
+// - 主键 BIGINT UNSIGNED 自增
+// - 枚举用 TINYINT + 代码常量（不用 MySQL ENUM）
+// - 用户数据表带 deleted_at 软删除
+// - 表名/列名 snake_case，映射到代码里的 camelCase
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+/// 账户（步骤 6 先建认证相关的表；其余业务表在步骤 7 补齐）
+model User {
+  id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  /// 手机号 AES-256-GCM 密文
+  phoneEnc  String    @map("phone_enc") @db.Text
+  /// 手机号 HMAC-SHA256（用于查找，不可逆）
+  phoneHash String    @unique @map("phone_hash") @db.Char(64)
+  nickname  String?   @db.VarChar(64)
+  avatarUrl String?   @map("avatar_url") @db.VarChar(500)
+  /// 1 正常 / 0 禁用
+  status    Int       @default(1) @db.TinyInt
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  identities UserIdentity[]
+  consents   UserConsent[]
+
+  @@map("users")
+}
+
+/// 登录方式（1 手机 / 2 微信 / 3 Apple）
+model UserIdentity {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  userId      BigInt   @map("user_id") @db.UnsignedBigInt
+  provider    Int      @db.TinyInt
+  providerUid String   @map("provider_uid") @db.VarChar(128)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerUid])
+  @@index([userId])
+  @@map("user_identities")
+}
+
+/// 同意记录（1 隐私政策 / 2 敏感健康信息 / 3 监护人确认）
+model UserConsent {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  userId      BigInt   @map("user_id") @db.UnsignedBigInt
+  consentType Int      @map("consent_type") @db.TinyInt
+  version     String   @db.VarChar(32)
+  consentedAt DateTime @default(now()) @map("consented_at")
+  ip          String?  @db.VarChar(64)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("user_consents")
+}
