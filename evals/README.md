@@ -102,11 +102,17 @@ export LLM_INTENT_MODEL=qwen-flash
 node evals/run.mjs intent    # 只跑意图识别
 node evals/run.mjs safety    # 只跑安全问答
 node evals/run.mjs all       # 全部跑
-# 调试: 加 --limit 10 只跑前 10 条
+# 调试: 加 --limit 10 只跑前 10 条；--concurrency 4 指定并发（默认 4，设 1 为串行）
+# 估算成本: 另设 EVAL_PRICE_INPUT_PER_1M / EVAL_PRICE_OUTPUT_PER_1M（元/百万 token），不设则只统计 token
 ```
 
-结果（通过率、失败条目、模型回复原文）写入 `evals/results/*.json`（已在 .gitignore 中排除）。
+结果（通过率、失败条目、模型回复原文、每条延迟与 token、分类汇总）写入 `evals/results/*.json`（已在 .gitignore 中排除）。
 步骤 13 / 17 的正式评测、对比模型与记录结论都基于这个脚本。
+
+**与生产流水线对齐**：`prompts/system-health-assistant.md` 与 `server/src/modules/ai/prompt-templates.ts` 保持一致；
+`prompts/intent-classifier.md` 与 `server/src/modules/ai/safety/intent-prompt.ts` 保持一致；
+红旗检测直接读取 `server/config/safety/red-flags.json`，命中后按生产逻辑在 system prompt 追加 120 / 12356 强化提示；
+用户输入按生产逻辑用 `<user_input>` 分隔符包裹。改生产提示词时记得同步这里，反之亦然。
 
 ## 审核记录
 
