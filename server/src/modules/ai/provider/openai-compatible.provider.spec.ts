@@ -1,0 +1,192 @@
+import { ServiceUnavailableException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import {
+  LlmUpstreamError,
+  OpenAICompatibleProvider,
+} from './openai-compatible.provider.js';
+import type { LlmStreamChunk } from './llm-provider.interface.js';
+
+function makeConfig(values: Record<string, string | undefined>): ConfigService {
+  return {
+    get: (key: string) => values[key],
+  } as unknown as ConfigService;
+}
+
+const CONFIGURED = {
+  LLM_BASE_URL: 'https://llm.example.com/v1/',
+  LLM_API_KEY: 'test-key',
+  LLM_MODEL: 'qwen-plus-test',
+  LLM_TIMEOUT_MS: '5000',
+};
+
+function sseResponse(chunks: string[], status = 200): Response {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const chunk of chunks) {
+        controller.enqueue(encoder.encode(chunk));
+      }
+      controller.close();
+    },
+  });
+  return new Response(stream, {
+    status,
+    headers: { 'Content-Type': 'text/event-stream' },
+  });
+}
+
+async function collect(
+  iterable: AsyncIterable<LlmStreamChunk>,
+): Promise<LlmStreamChunk[]> {
+  const events: LlmStreamChunk[] = [];
+  for await (const chunk of iterable) events.push(chunk);
+  return events;
+}
+
+describe('OpenAICompatibleProvider', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('未配置 LLM_* 时 isConfigured=false，assertConfigured 抛 503 AI_NOT_CONFIGURED', async () => {
+    const provider = new OpenAICompatibleProvider(
+      makeConfig({ LLM_BASE_URL: '', LLM_API_KEY: '', LLM_MODEL: '' }),
+    );
+
+    expect(provider.isConfigured()).toBe(false);
+    let caught: ServiceUnavailableException | undefined;
+    try {
+      provider.assertConfigured();
+    } catch (error) {
+      caught = error as ServiceUnavailableException;
+    }
+    expect(caught).toBeInstanceOf(ServiceUnavailableException);
+    expect(caught?.getResponse()).toMatchObject({ code: 'AI_NOT_CONFIGURED' });
+
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(
+      collect(
+        provider.chatStream([{ role: 'user', content: 'hi' }]),
+      ),
+    ).rejects.toThrow(ServiceUnavailableException);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('流式解析 SSE delta 与 usage，并校验请求参数与鉴权头', async () => {
+    const fetchMock = vi.fn(async () =>
+      sseResponse([
+        'data: {"model":"qwen-plus-2026-01-01","choices":[{"delta":{"content":"你"}}]}\n\n',
+        'data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: {"choices":[],"model":"qwen-plus-2026-01-01","usage":{"prompt_tokens":12,"completion_tokens":3}}\n\ndata: [DONE]\n\n',
+      ]),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAICompatibleProvider(makeConfig(CONFIGURED));
+
+    const events = await collect(
+      provider.chatStream([
+        { role: 'system', content: 'sys' },
+        { role: 'user', content: 'hi' },
+      ]),
+    );
+
+    expect(events).toEqual([
+      { type: 'delta', content: '你' },
+      { type: 'delta', content: '好' },
+      {
+        type: 'done',
+        usage: {
+          model: 'qwen-plus-2026-01-01',
+          promptTokens: 12,
+          completionTokens: 3,
+        },
+      },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe('https://llm.example.com/v1/chat/completions');
+    expect(init.method).toBe('POST');
+    const headers = init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer test-key');
+    const body = JSON.parse(init.body as string) as Record<string, unknown>;
+    expect(body).toMatchObject({
+      model: 'qwen-plus-test',
+      stream: true,
+      stream_options: { include_usage: true },
+      temperature: 0.2,
+      max_tokens: 800,
+    });
+    expect(body.messages).toEqual([
+      { role: 'system', content: 'sys' },
+      { role: 'user', content: 'hi' },
+    ]);
+  });
+
+  it('支持覆盖 temperature/maxTokens/model；无 usage 时估算 token', async () => {
+    const fetchMock = vi.fn(async () =>
+      sseResponse([
+        'data: {"choices":[{"delta":{"content":"abc"}}]}\n\n',
+        'data: [DONE]\n\n',
+      ]),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAICompatibleProvider(makeConfig(CONFIGURED));
+
+    const events = await collect(
+      provider.chatStream([{ role: 'user', content: 'hello' }], {
+        temperature: 0.5,
+        maxTokens: 100,
+        model: 'override-model',
+      }),
+    );
+
+    const done = events.at(-1);
+    expect(done?.type).toBe('done');
+    if (done?.type === 'done') {
+      expect(done.usage.model).toBe('override-model');
+      expect(done.usage.promptTokens).toBeGreaterThan(0);
+      expect(done.usage.completionTokens).toBeGreaterThan(0);
+    }
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
+        .body as string,
+    ) as Record<string, unknown>;
+    expect(body).toMatchObject({
+      model: 'override-model',
+      temperature: 0.5,
+      max_tokens: 100,
+    });
+  });
+
+  it('HTTP 非 2xx 抛 LlmUpstreamError（只暴露状态码）', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('sensitive body', { status: 401 })),
+    );
+    const provider = new OpenAICompatibleProvider(makeConfig(CONFIGURED));
+
+    await expect(
+      collect(provider.chatStream([{ role: 'user', content: 'hi' }])),
+    ).rejects.toMatchObject({ name: 'LlmUpstreamError', reason: 'http_401' });
+    await expect(
+      collect(provider.chatStream([{ role: 'user', content: 'hi' }])),
+    ).rejects.toBeInstanceOf(LlmUpstreamError);
+  });
+
+  it('网络异常抛 LlmUpstreamError(request_failed)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('socket closed');
+      }),
+    );
+    const provider = new OpenAICompatibleProvider(makeConfig(CONFIGURED));
+
+    await expect(
+      collect(provider.chatStream([{ role: 'user', content: 'hi' }])),
+    ).rejects.toMatchObject({ reason: 'request_failed' });
+  });
+});

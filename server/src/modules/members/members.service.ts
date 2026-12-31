@@ -1,13 +1,17 @@
 import {
   BadRequestException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { Member } from '../../generated/prisma/client.js';
 import { CryptoService } from '../../common/crypto/crypto.service.js';
+import { invalidateMemberContext } from '../../common/utils/member-context-cache.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../redis/redis.service.js';
 import type {
   CreateMemberDto,
   EmergencyContactDto,
@@ -52,6 +56,7 @@ export class MembersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly crypto: CryptoService,
+    @Optional() private readonly redis?: RedisService,
   ) {}
 
   async list(familyId: bigint): Promise<Member[]> {
@@ -67,6 +72,22 @@ export class MembersService {
     });
     if (!member) throw memberNotFound();
     return member;
+  }
+
+  /** 供非 /members/:id 路由校验 member_id 归属：不存在 404，属于其他家庭 403 */
+  async getForFamily(familyId: bigint, id: bigint): Promise<Member> {
+    const member = await this.prisma.member.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true, familyId: true },
+    });
+    if (!member) throw memberNotFound();
+    if (member.familyId !== familyId) {
+      throw new ForbiddenException({
+        code: 'FAMILY_FORBIDDEN',
+        message: '无权访问该成员',
+      });
+    }
+    return this.get(familyId, id);
   }
 
   async create(
@@ -105,16 +126,17 @@ export class MembersService {
       emergencyContactEnc: this.encryptEmergencyContact(dto.emergencyContact),
     };
 
-    if (birth.isChild) {
-      return this.prisma.$transaction(async (tx) => {
-        const member = await tx.member.create({ data });
-        await tx.userConsent.create({
-          data: guardianConsentData(context),
-        });
-        return member;
-      });
-    }
-    return this.prisma.member.create({ data });
+    const member = birth.isChild
+      ? await this.prisma.$transaction(async (tx) => {
+          const created = await tx.member.create({ data });
+          await tx.userConsent.create({
+            data: guardianConsentData(context),
+          });
+          return created;
+        })
+      : await this.prisma.member.create({ data });
+    await invalidateMemberContext(this.redis, member.id);
+    return member;
   }
 
   async update(
@@ -173,16 +195,17 @@ export class MembersService {
 
     if (Object.keys(data).length === 0) return existing;
 
-    if (requiresGuardianConsent) {
-      return this.prisma.$transaction(async (tx) => {
-        const member = await tx.member.update({ where: { id }, data });
-        await tx.userConsent.create({
-          data: guardianConsentData(context),
-        });
-        return member;
-      });
-    }
-    return this.prisma.member.update({ where: { id }, data });
+    const member = requiresGuardianConsent
+      ? await this.prisma.$transaction(async (tx) => {
+          const updated = await tx.member.update({ where: { id }, data });
+          await tx.userConsent.create({
+            data: guardianConsentData(context),
+          });
+          return updated;
+        })
+      : await this.prisma.member.update({ where: { id }, data });
+    await invalidateMemberContext(this.redis, id);
+    return member;
   }
 
   /** 软删除成员：清空所有账号对该成员的当前选择，并写审计日志（AGENTS §4） */
@@ -212,6 +235,7 @@ export class MembersService {
         },
       });
     });
+    await invalidateMemberContext(this.redis, id);
   }
 
   toPublic(member: Member): PublicMember {

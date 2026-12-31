@@ -2,12 +2,15 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   Prisma,
   type MemberHealthItem,
 } from '../../../generated/prisma/client.js';
+import { invalidateMemberContext } from '../../../common/utils/member-context-cache.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { RedisService } from '../../redis/redis.service.js';
 import {
   formatDateOnly,
   isValidDateOnly,
@@ -37,7 +40,10 @@ export interface HealthItemAudit {
 
 @Injectable()
 export class HealthItemsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly redis?: RedisService,
+  ) {}
 
   async list(memberId: bigint): Promise<MemberHealthItem[]> {
     return this.prisma.memberHealthItem.findMany({
@@ -59,7 +65,7 @@ export class HealthItemsService {
     dto: CreateHealthItemDto,
   ): Promise<MemberHealthItem> {
     validateDetail(dto.detail);
-    return this.prisma.memberHealthItem.create({
+    const item = await this.prisma.memberHealthItem.create({
       data: {
         memberId,
         type: dto.type,
@@ -71,6 +77,8 @@ export class HealthItemsService {
         notedAt: parseNotedAt(dto.notedAt),
       },
     });
+    await invalidateMemberContext(this.redis, memberId);
+    return item;
   }
 
   async update(
@@ -103,7 +111,12 @@ export class HealthItemsService {
       data.notedAt = parseNotedAt(dto.notedAt);
     }
     if (Object.keys(data).length === 0) return existing;
-    return this.prisma.memberHealthItem.update({ where: { id }, data });
+    const item = await this.prisma.memberHealthItem.update({
+      where: { id },
+      data,
+    });
+    await invalidateMemberContext(this.redis, memberId);
+    return item;
   }
 
   async softDelete(
@@ -128,6 +141,7 @@ export class HealthItemsService {
         },
       });
     });
+    await invalidateMemberContext(this.redis, memberId);
   }
 
   toPublic(item: MemberHealthItem): PublicHealthItem {

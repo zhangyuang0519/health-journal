@@ -5,6 +5,7 @@ import { CryptoModule } from './common/crypto/crypto.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { ConversationsModule } from './modules/conversations/conversations.module.js';
 import { FamilyModule } from './modules/family/family.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MembersModule } from './modules/members/members.module.js';
@@ -22,6 +23,7 @@ import { UsersModule } from './modules/users/users.module.js';
     FamilyModule,
     UsersModule,
     MembersModule,
+    ConversationsModule,
     AuthModule,
   ],
   providers: [

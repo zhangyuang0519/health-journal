@@ -103,6 +103,30 @@ describe('MembersService', () => {
     });
   });
 
+  it('getForFamily 用于 member_id 校验：不存在 404，其他家庭 403，本家庭返回成员', async () => {
+    const { prisma, service } = makeService();
+    prisma.member.findFirst.mockResolvedValueOnce(null);
+    await expect(service.getForFamily(10n, 1n)).rejects.toThrow(
+      NotFoundException,
+    );
+
+    prisma.member.findFirst.mockResolvedValueOnce({
+      id: 1n,
+      familyId: 99n,
+    });
+    await expect(service.getForFamily(10n, 1n)).rejects.toMatchObject({
+      response: { code: 'FAMILY_FORBIDDEN' },
+    });
+
+    prisma.member.findFirst.mockResolvedValueOnce({
+      id: 1n,
+      familyId: 10n,
+    });
+    prisma.member.findFirst.mockResolvedValueOnce(makeMember());
+    const member = await service.getForFamily(10n, 1n);
+    expect(member.id).toBe(1n);
+  });
+
   it('create 写入成员并规范化称谓（trim、空串转 null）', async () => {
     const { prisma, service } = makeService();
     prisma.member.count.mockResolvedValue(0);
