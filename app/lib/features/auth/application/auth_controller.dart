@@ -157,6 +157,21 @@ class AuthController extends StateNotifier<AuthState> {
     await _clearSession();
   }
 
+  /// 切换当前成员后同步本地缓存中的 currentMemberId（服务端已由成员接口保存）。
+  void setLocalCurrentMemberId(String? memberId) {
+    final current = state.user;
+    if (current == null || current.currentMemberId == memberId) {
+      return;
+    }
+    final updated = current.withCurrentMemberId(memberId);
+    state = AuthState(
+      status: state.status,
+      user: updated,
+      needsConsent: state.needsConsent,
+    );
+    unawaited(localStore.setJson(_cachedUserKey, updated.toJson()));
+  }
+
   /// 刷新令牌失效（或服务端返回 401 且无法刷新）时清理会话。
   Future<void> handleSessionExpired() async {
     await _clearSession();

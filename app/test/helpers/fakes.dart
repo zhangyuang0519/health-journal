@@ -8,6 +8,8 @@ import 'package:health_journal/core/storage/local_store.dart';
 import 'package:health_journal/core/storage/token_storage.dart';
 import 'package:health_journal/features/auth/data/auth_repository.dart';
 import 'package:health_journal/features/auth/domain/auth_models.dart';
+import 'package:health_journal/features/members/data/members_repository.dart';
+import 'package:health_journal/features/members/domain/member.dart';
 
 class InMemoryLocalStore implements LocalStore {
   final Map<String, Object?> _values = {};
@@ -150,6 +152,108 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> revokeRefreshToken(String refreshToken) async {
     revokeCalls++;
     lastRevokedToken = refreshToken;
+  }
+}
+
+class FakeMembersRepository implements MembersRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  List<Member> members = [];
+  int fetchCalls = 0;
+  int _nextId = 100;
+
+  final List<String> setCurrentMemberCalls = [];
+  final List<Map<String, Object?>> createCalls = [];
+  final List<Map<String, Object?>> updateCalls = [];
+  final List<String> deleteCalls = [];
+
+  Object? fetchError;
+  Object? createError;
+  Object? updateError;
+  Object? deleteError;
+  Object? setCurrentMemberError;
+
+  @override
+  Future<List<Member>> fetchMembers() async {
+    fetchCalls++;
+    if (fetchError != null) throw fetchError!;
+    return List.of(members);
+  }
+
+  @override
+  Future<Member> createMember({
+    required String name,
+    String? relation,
+    int? gender,
+    bool? isManaged,
+  }) async {
+    createCalls.add({
+      'name': name,
+      'relation': relation,
+      'gender': gender,
+      'isManaged': isManaged,
+    });
+    if (createError != null) throw createError!;
+    final normalizedRelation = relation?.trim();
+    final member = Member(
+      id: '${_nextId++}',
+      name: name,
+      relation: (normalizedRelation == null || normalizedRelation.isEmpty)
+          ? null
+          : normalizedRelation,
+      gender: gender ?? 0,
+      isManaged: isManaged ?? false,
+    );
+    members = [...members, member];
+    return member;
+  }
+
+  @override
+  Future<Member> updateMember({
+    required String id,
+    String? name,
+    String? relation,
+    int? gender,
+    bool? isManaged,
+  }) async {
+    updateCalls.add({
+      'id': id,
+      'name': name,
+      'relation': relation,
+      'gender': gender,
+      'isManaged': isManaged,
+    });
+    if (updateError != null) throw updateError!;
+    final index = members.indexWhere((member) => member.id == id);
+    final old = members[index];
+    final normalizedRelation = relation?.trim();
+    final updated = Member(
+      id: id,
+      name: name ?? old.name,
+      relation: relation == null
+          ? old.relation
+          : ((normalizedRelation == null || normalizedRelation.isEmpty)
+              ? null
+              : normalizedRelation),
+      gender: gender ?? old.gender,
+      isManaged: isManaged ?? old.isManaged,
+    );
+    members = [...members]..[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteMember(String id) async {
+    deleteCalls.add(id);
+    if (deleteError != null) throw deleteError!;
+    members.removeWhere((member) => member.id == id);
+  }
+
+  @override
+  Future<void> setCurrentMember(String memberId) async {
+    setCurrentMemberCalls.add(memberId);
+    if (setCurrentMemberError != null) throw setCurrentMemberError!;
   }
 }
 

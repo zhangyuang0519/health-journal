@@ -4,6 +4,7 @@ class AppUser {
     this.nickname,
     this.avatarUrl,
     this.createdAt,
+    this.currentMemberId,
   });
 
   final String id;
@@ -11,14 +12,26 @@ class AppUser {
   final String? avatarUrl;
   final String? createdAt;
 
+  /// 服务端保存的当前成员 id（每个账号各自维护，可为空）。
+  final String? currentMemberId;
+
   String get displayName =>
       (nickname != null && nickname!.isNotEmpty) ? nickname! : '家人';
+
+  AppUser withCurrentMemberId(String? memberId) => AppUser(
+        id: id,
+        nickname: nickname,
+        avatarUrl: avatarUrl,
+        createdAt: createdAt,
+        currentMemberId: memberId,
+      );
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
         id: json['id'].toString(),
         nickname: json['nickname'] as String?,
         avatarUrl: json['avatarUrl'] as String?,
         createdAt: json['createdAt'] as String?,
+        currentMemberId: json['currentMemberId']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -26,6 +39,7 @@ class AppUser {
         'nickname': nickname,
         'avatarUrl': avatarUrl,
         'createdAt': createdAt,
+        'currentMemberId': currentMemberId,
       };
 }
 

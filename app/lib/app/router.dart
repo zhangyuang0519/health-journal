@@ -7,6 +7,8 @@ import '../features/auth/presentation/consent_page.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/home/presentation/splash_page.dart';
+import '../features/members/presentation/member_edit_page.dart';
+import '../features/members/presentation/members_page.dart';
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(Ref ref) {
@@ -30,6 +32,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/consent',
         builder: (context, state) => const ConsentPage(),
+      ),
+      GoRoute(path: '/members', builder: (context, state) => const MembersPage()),
+      GoRoute(
+        path: '/members/new',
+        builder: (context, state) => const MemberEditPage(),
+      ),
+      GoRoute(
+        path: '/members/:id/edit',
+        builder: (context, state) => MemberEditPage(
+          memberId: state.pathParameters['id'],
+        ),
       ),
     ],
     redirect: (context, state) {

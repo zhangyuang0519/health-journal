@@ -5,6 +5,7 @@ import 'package:health_journal/app/app.dart';
 import 'package:health_journal/core/storage/local_store.dart';
 import 'package:health_journal/core/storage/storage_providers.dart';
 import 'package:health_journal/features/auth/data/auth_repository.dart';
+import 'package:health_journal/features/members/data/members_repository.dart';
 
 import 'helpers/fakes.dart';
 
@@ -13,12 +14,14 @@ void main() {
     final localStore = InMemoryLocalStore();
     final tokenStorage = FakeTokenStorage();
     final repository = FakeAuthRepository();
+    final membersRepository = FakeMembersRepository();
 
     Widget buildApp() => ProviderScope(
           overrides: [
             localStoreProvider.overrideWithValue(localStore),
             tokenStorageProvider.overrideWithValue(tokenStorage),
             authRepositoryProvider.overrideWithValue(repository),
+            membersRepositoryProvider.overrideWithValue(membersRepository),
           ],
           child: const HealthJournalApp(),
         );

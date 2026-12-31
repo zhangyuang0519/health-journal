@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/current_member/current_member_provider.dart';
 import '../../../core/settings/elder_mode_provider.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../members/presentation/member_switcher.dart';
 
-/// 首页占位（步骤 8 只做骨架：账号信息、当前成员占位、老人模式开关、退出登录）。
-/// 底部 3 Tab 主框架与成员切换器在后续步骤接入。
+/// 首页（步骤 9：顶部成员切换器 + 当前成员入口；底部 3 Tab 在后续步骤接入）。
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -20,7 +21,17 @@ class HomePage extends ConsumerWidget {
     final user = auth.user;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('健康纪')),
+      appBar: AppBar(
+        title: const MemberSwitcherButton(),
+        actions: [
+          IconButton(
+            key: const Key('home_members_button'),
+            tooltip: '成员管理',
+            icon: const Icon(Icons.group_outlined),
+            onPressed: () => context.push('/members'),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -43,9 +54,11 @@ class HomePage extends ConsumerWidget {
               title: const Text('当前成员'),
               subtitle: Text(
                 currentMember == null
-                    ? '尚未选择（成员管理将在步骤 9 接入）'
+                    ? '尚未选择成员，点击添加或切换'
                     : currentMember.label,
               ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/members'),
             ),
           ),
           Card(

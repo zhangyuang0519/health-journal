@@ -1,6 +1,6 @@
 # 健康纪 · Flutter 客户端（app/）
 
-步骤 8：客户端骨架 —— 登录/注册、首次两层同意、安全令牌存储、Dio 自动刷新令牌、路由与主题（含老人模式字号 ×1.4）、`currentMemberProvider`。
+步骤 8-9：客户端骨架与成员模块 —— 登录/注册、首次两层同意、安全令牌存储、Dio 自动刷新令牌、路由与主题（含老人模式字号 ×1.4）、成员 CRUD 最简页面、顶部成员切换器、`currentMemberProvider`（本地 + 服务端同步）。
 
 ## 环境
 
@@ -43,7 +43,8 @@ lib/
 │   └── current_member/       # currentMemberProvider（按账号隔离本地持久化）
 └── features/
     ├── auth/                 # 登录页、两层同意页、AuthController、AuthRepository、模型
-    └── home/                 # SplashPage、HomePage 占位
+    ├── members/              # 成员模型、MembersRepository、MembersController、成员管理/新建编辑页、顶部成员切换器
+    └── home/                 # SplashPage、HomePage
 ```
 
 ## 关键设计说明
@@ -55,11 +56,11 @@ lib/
 | 登录态恢复 | 启动时本地有令牌即视为登录（离线保持登录态），后台刷新 `/me`；令牌失效才退回登录页 |
 | 两层同意 | 隐私政策同意 + 敏感健康信息单独同意（PIPL），均勾选才能继续 |
 | 老人模式 | 通过 `MediaQuery` 的 `TextScaler.linear(1.4)` 全局缩放，页面不写死字号 |
-| 当前成员 | `currentMemberProvider`（Riverpod 2.x），按 userId 隔离持久化到 Hive |
+| 当前成员 | `currentMemberProvider`（Riverpod 2.x），按 userId 隔离持久化到 Hive；切换时调用 `PUT /me/current-member` 同步服务端，登录后以服务端 `currentMemberId` 为准对账 |
 | 依赖说明 | 按 AGENTS.md 使用 Riverpod 2.x（`^2.6.1`）；原版 Hive 2.x 不支持 Dart 3，改用其社区维护版 `hive_ce_flutter`；路由用 `go_router` |
 
 ## 待后续步骤接入（当前为本地实现/TODO）
 
 - 两层同意目前只写入本地存储，待后端实现 `POST /me/consents` 后同步写入 `user_consents` 表。
-- 当前成员目前只本地持久化，步骤 9 接入成员接口与 `PUT /me/current-member` 服务端同步。
-- 首页为步骤 8 占位，底部 3 Tab、成员切换器、AI 健康助手、健康记录在后续步骤实现。
+- 首页为步骤 9 骨架，底部 3 Tab、AI 健康助手、健康记录在后续步骤实现。
+- 成员档案完整字段与健康档案项（过敏 / 慢病 / 用药 / 手术 / 疫苗）在步骤 10 完善。
