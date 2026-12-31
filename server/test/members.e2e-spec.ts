@@ -316,4 +316,135 @@ describe('Members (e2e)', () => {
       .expect(200);
     expect(list.body.data).toHaveLength(8);
   });
+
+  it('完整档案字段：紧急联系人密文入库、可清空；儿童档案需监护人确认', async () => {
+    const server = app.getHttpServer();
+    const { accessToken, user } = await login();
+
+    const created = await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({
+        name: '王奶奶',
+        relation: '奶奶',
+        gender: 2,
+        birthDate: '1955-03-08',
+        heightCm: 160.5,
+        weightKg: 55.5,
+        bloodType: 1,
+        isManaged: true,
+        emergencyContact: { name: '张三', phone: '13800138000' },
+      })
+      .expect(201);
+    const member = created.body.data;
+    expect(member).toMatchObject({
+      name: '王奶奶',
+      gender: 2,
+      birthDate: '1955-03-08',
+      heightCm: 160.5,
+      weightKg: 55.5,
+      bloodType: 1,
+      isManaged: true,
+      isChild: false,
+      emergencyContact: { name: '张三', phone: '13800138000' },
+    });
+
+    const row = await prisma.member.findUnique({
+      where: { id: BigInt(member.id) },
+    });
+    expect(row?.emergencyContactEnc).toBeTruthy();
+    expect(row?.emergencyContactEnc).not.toContain('13800138000');
+    expect(row?.emergencyContactEnc).not.toContain('张三');
+
+    // 局部更新 + 清空紧急联系人
+    const updated = await request(server)
+      .put(`/members/${member.id}`)
+      .set(auth(accessToken))
+      .send({ heightCm: 161.2, emergencyContact: null })
+      .expect(200);
+    expect(updated.body.data.heightCm).toBe(161.2);
+    expect(updated.body.data.emergencyContact).toBeNull();
+    expect(updated.body.data.birthDate).toBe('1955-03-08');
+
+    // 非法出生日期（不存在的日期）返回 400
+    const invalidDate = await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({ name: '错日期', birthDate: '2026-02-30' })
+      .expect(400);
+    expect(invalidDate.body.code).toBe('MEMBER_INVALID_BIRTH_DATE');
+
+    const childBirth = `${new Date().getFullYear() - 5}-01-01`;
+
+    // 儿童档案未勾选监护人确认 → 400 GUARDIAN_CONFIRM_REQUIRED
+    const noGuardian = await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({ name: '小宝', birthDate: childBirth })
+      .expect(400);
+    expect(noGuardian.body.code).toBe('GUARDIAN_CONFIRM_REQUIRED');
+
+    // 勾选后创建成功，返回 isChild=true 并写入 user_consents(type=3)
+    const child = await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({ name: '小宝', birthDate: childBirth, guardianConfirmed: true })
+      .expect(201);
+    expect(child.body.data.isChild).toBe(true);
+    expect(child.body.data.birthDate).toBe(childBirth);
+
+    const consent = await prisma.userConsent.findFirst({
+      where: { userId: BigInt(user.id), consentType: 3 },
+    });
+    expect(consent).not.toBeNull();
+    expect(consent?.version).toBe('1.0');
+
+    // 成人改为儿童：不确认 400，确认后可更新
+    const adultToChild = await request(server)
+      .put(`/members/${member.id}`)
+      .set(auth(accessToken))
+      .send({ birthDate: childBirth })
+      .expect(400);
+    expect(adultToChild.body.code).toBe('GUARDIAN_CONFIRM_REQUIRED');
+
+    const updatedToChild = await request(server)
+      .put(`/members/${member.id}`)
+      .set(auth(accessToken))
+      .send({ birthDate: childBirth, guardianConfirmed: true })
+      .expect(200);
+    expect(updatedToChild.body.data.isChild).toBe(true);
+  });
+
+  it('出生日期缺失时不触发儿童确认；档案字段类型校验', async () => {
+    const server = app.getHttpServer();
+    const { accessToken } = await login();
+
+    const noBirth = await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({ name: '未填生日' })
+      .expect(201);
+    expect(noBirth.body.data.birthDate).toBeNull();
+    expect(noBirth.body.data.isChild).toBe(false);
+    expect(noBirth.body.data.emergencyContact).toBeNull();
+
+    await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({ name: '超范围身高', heightCm: 500 })
+      .expect(400);
+    await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({
+        name: '坏联系人',
+        emergencyContact: { name: '张三', phone: '12345' },
+      })
+      .expect(400);
+    await request(server)
+      .post('/members')
+      .set(auth(accessToken))
+      .send({ name: '坏血型', bloodType: 9 })
+      .expect(400);
+  });
 });

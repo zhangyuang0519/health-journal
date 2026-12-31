@@ -39,12 +39,20 @@ export class MembersController {
   }
 
   @Post()
-  @ApiOperation({ summary: '新建健康成员（每个家庭最多 8 位）' })
+  @ApiOperation({
+    summary: '新建健康成员（每家庭最多 8 位；未满 14 周岁需 guardianConfirmed）',
+  })
   async create(
     @CurrentFamily() family: FamilyMembership,
     @Body() dto: CreateMemberDto,
+    @CurrentUser() user: AuthUser,
+    @Req() req: Request,
   ) {
-    const member = await this.members.create(family.familyId, dto);
+    const member = await this.members.create(family.familyId, dto, {
+      userId: user.id,
+      ip: req.ip ?? null,
+      ua: userAgentOf(req),
+    });
     return this.members.toPublic(member);
   }
 
@@ -59,16 +67,23 @@ export class MembersController {
   }
 
   @Put(':id')
-  @ApiOperation({ summary: '编辑成员基本信息（仅限当前家庭）' })
+  @ApiOperation({ summary: '编辑成员档案（仅限当前家庭）' })
   async update(
     @CurrentFamily() family: FamilyMembership,
     @Param('id') id: string,
     @Body() dto: UpdateMemberDto,
+    @CurrentUser() user: AuthUser,
+    @Req() req: Request,
   ) {
     const member = await this.members.update(
       family.familyId,
       BigInt(id),
       dto,
+      {
+        userId: user.id,
+        ip: req.ip ?? null,
+        ua: userAgentOf(req),
+      },
     );
     return this.members.toPublic(member);
   }
@@ -85,10 +100,14 @@ export class MembersController {
     await this.members.softDelete(family.familyId, BigInt(id), {
       userId: user.id,
       ip: req.ip ?? null,
-      ua: typeof req.headers['user-agent'] === 'string'
-        ? req.headers['user-agent']
-        : null,
+      ua: userAgentOf(req),
     });
     return { deleted: true };
   }
+}
+
+function userAgentOf(req: Request): string | null {
+  return typeof req.headers['user-agent'] === 'string'
+    ? req.headers['user-agent']
+    : null;
 }
