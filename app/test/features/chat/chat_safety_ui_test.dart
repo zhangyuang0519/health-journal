@@ -85,7 +85,7 @@ void main() {
                 : offTopicStages[offTopicCount - 1],
             intent: 6,
             isOffTopic: true,
-            quickReplies: fixed ? quickReplies : const <String>[],
+            quickReplies: offTopicCount >= 3 ? quickReplies : const <String>[],
             createdAt: now,
           ),
           conversation: conversation,
@@ -153,8 +153,8 @@ void main() {
     expect(find.byKey(const Key('chat_red_flag_banner')), findsNothing);
     expect(find.byKey(const Key('chat_quick_card_0')), findsNothing);
 
-    // 前 3 次偏题：只有递进话术，不出现快捷卡片
-    for (var i = 1; i <= 3; i += 1) {
+    // 前 2 次偏题：只有递进引导话术，不出现快捷卡片
+    for (var i = 1; i <= 2; i += 1) {
       await tester.enterText(
         find.byKey(const Key('chat_input_field')),
         '帮我写首诗',
@@ -167,7 +167,20 @@ void main() {
       expect(find.textContaining('您可以试试问'), findsNothing);
     }
 
-    // 第 4 次：固定话术 + 3 个快捷卡片
+    // 第 3 次：话术说“下面这些问题您可以试试”，此时就出现 3 个快捷卡片
+    await tester.enterText(find.byKey(const Key('chat_input_field')), '帮我写首诗');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('chat_send_button')));
+    await tester.pumpAndSettle();
+    expect(offTopicCount, 3);
+    expect(find.textContaining('第三次提醒'), findsOneWidget);
+    expect(find.byKey(const Key('chat_quick_card_0')), findsOneWidget);
+    expect(find.byKey(const Key('chat_quick_card_1')), findsOneWidget);
+    expect(find.byKey(const Key('chat_quick_card_2')), findsOneWidget);
+    expect(find.text('血压高平时吃什么要注意？'), findsOneWidget);
+    expect(find.byKey(const Key('chat_red_flag_banner')), findsNothing);
+
+    // 第 4 次：固定话术 + 3 个快捷卡片继续展示
     await tester.enterText(find.byKey(const Key('chat_input_field')), '帮我写首诗');
     await tester.pump();
     await tester.tap(find.byKey(const Key('chat_send_button')));
@@ -177,8 +190,6 @@ void main() {
     expect(find.byKey(const Key('chat_quick_card_0')), findsOneWidget);
     expect(find.byKey(const Key('chat_quick_card_1')), findsOneWidget);
     expect(find.byKey(const Key('chat_quick_card_2')), findsOneWidget);
-    expect(find.text('血压高平时吃什么要注意？'), findsOneWidget);
-    expect(find.byKey(const Key('chat_red_flag_banner')), findsNothing);
 
     // 点击快捷卡片直接发送健康问题，回答后卡片消失
     await tester.tap(find.byKey(const Key('chat_quick_card_0')));
