@@ -10,6 +10,7 @@
 |---|---|
 | [docs/design.md](docs/design.md) | 产品设计文档:功能设计、数据模型、API、安全合规 |
 | [docs/dev-workflow.md](docs/dev-workflow.md) | AI 辅助开发流程:28 个步骤、任务卡格式、评测方法 |
+| [docs/compliance/](docs/compliance/) | 合规材料初稿:隐私政策、用户协议、儿童规则、SDK 清单、备案材料 |
 | [docs/adr/](docs/adr/) | 决策记录(ADR) |
 | [AGENTS.md](AGENTS.md) | AI 编码助手协作约定 |
 
