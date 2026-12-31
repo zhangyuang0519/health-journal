@@ -11,6 +11,8 @@ export interface LlmChatOptions {
   temperature?: number;
   maxTokens?: number;
   model?: string;
+  /** 单次请求超时（毫秒）；缺省使用 LLM_TIMEOUT_MS */
+  timeoutMs?: number;
 }
 
 export interface LlmUsage {

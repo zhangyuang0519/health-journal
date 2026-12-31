@@ -161,6 +161,28 @@ describe('OpenAICompatibleProvider', () => {
     });
   });
 
+  it('支持 options.timeoutMs 覆盖默认超时（意图识别 3 秒）', async () => {
+    const fetchMock = vi.fn(async () =>
+      sseResponse([
+        'data: {"choices":[{"delta":{"content":"ok"}}]}\n\n',
+        'data: [DONE]\n\n',
+      ]),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAICompatibleProvider(makeConfig(CONFIGURED));
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout');
+    try {
+      await collect(
+        provider.chatStream([{ role: 'user', content: 'hi' }], {
+          timeoutMs: 3000,
+        }),
+      );
+      expect(timeoutSpy).toHaveBeenCalledWith(3000);
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+  });
+
   it('HTTP 非 2xx 抛 LlmUpstreamError（只暴露状态码）', async () => {
     vi.stubGlobal(
       'fetch',

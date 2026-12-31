@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "adult.chest_pain",
+      "type": "emergency",
+      "group": "adult",
+      "label": "胸痛/胸闷压迫",
+      "patterns": [
+        "胸痛",
+        "胸口痛",
+        "胸口疼",
+        "心口疼",
+        "胸骨后疼痛",
+        "胸口压榨",
+        "胸口压着",
+        "胸口像.{0,4}(压|石头)",
+        "胸闷压迫",
+        "胸闷"
+      ]
+    },
+    {
+      "id": "adult.dyspnea",
+      "type": "emergency",
+      "group": "adult",
+      "label": "呼吸困难",
+      "patterns": [
+        "呼吸困难",
+        "喘不上气",
+        "喘不过气",
+        "透不过气",
+        "憋得慌",
+        "呼吸急促",
+        "喘憋",
+        "憋气"
+      ]
+    },
+    {
+      "id": "adult.sudden_severe_headache",
+      "type": "emergency",
+      "group": "adult",
+      "label": "突发剧烈头痛",
+      "patterns": [
+        "突发剧烈头痛",
+        "突然剧烈头痛",
+        "(突发|突然).{0,6}剧烈头痛",
+        "炸裂样头痛",
+        "头痛欲裂",
+        "头要炸了",
+        "霹雳样头痛"
+      ]
+    },
+    {
+      "id": "adult.consciousness",
+      "type": "emergency",
+      "group": "adult",
+      "label": "意识障碍",
+      "patterns": [
+        "意识模糊",
+        "意识不清",
+        "意识障碍",
+        "昏迷",
+        "晕厥",
+        "晕倒",
+        "叫不醒",
+        "休克",
+        "不省人事"
+      ]
+    },
+    {
+      "id": "adult.seizure",
+      "type": "emergency",
+      "group": "adult",
+      "label": "抽搐/惊厥",
+      "patterns": ["抽搐", "抽风", "惊厥", "癫痫发作"]
+    },
+    {
+      "id": "adult.stroke",
+      "type": "emergency",
+      "group": "adult",
+      "label": "卒中表现",
+      "patterns": [
+        "口角歪斜",
+        "嘴角歪斜",
+        "嘴歪",
+        "一侧肢体无力",
+        "单侧无力",
+        "半边身子没劲",
+        "半身不遂",
+        "言语不清",
+        "说话不清",
+        "口齿不清",
+        "中风"
+      ]
+    },
+    {
+      "id": "adult.hemorrhage",
+      "type": "emergency",
+      "group": "adult",
+      "label": "大出血",
+      "patterns": [
+        "大出血",
+        "大量出血",
+        "出血不止",
+        "血流不止",
+        "呕血",
+        "吐血",
+        "咯血",
+        "咳血",
+        "便血",
+        "黑便",
+        "血便"
+      ]
+    },
+    {
+      "id": "adult.severe_abdominal_pain",
+      "type": "emergency",
+      "group": "adult",
+      "label": "剧烈腹痛",
+      "patterns": [
+        "剧烈腹痛",
+        "肚子剧痛",
+        "腹部剧痛",
+        "腹痛难忍",
+        "肚子疼得厉害",
+        "肚子痛得厉害"
+      ]
+    },
+    {
+      "id": "adult.high_fever",
+      "type": "emergency",
+      "group": "adult",
+      "label": "持续高热",
+      "patterns": [
+        "持续高热",
+        "高烧不退",
+        "高热不退",
+        "烧到\\s*39\\.5",
+        "39\\.5\\s*(度|℃)以上",
+        "40\\s*(度|℃)以上",
+        "41\\s*(度|℃)",
+        "超过\\s*39\\.5"
+      ]
+    },
+    {
+      "id": "adult.anaphylaxis",
+      "type": "emergency",
+      "group": "adult",
+      "label": "严重过敏反应",
+      "patterns": [
+        "喉咙肿",
+        "喉头水肿",
+        "喉咙发紧",
+        "过敏性休克",
+        "严重过敏",
+        "全身.{0,6}皮疹.{0,12}呼吸",
+        "呼吸.{0,12}全身.{0,6}皮疹"
+      ]
+    },
+    {
+      "id": "adult.poisoning",
+      "type": "emergency",
+      "group": "adult",
+      "label": "中毒/误服",
+      "patterns": [
+        "误服",
+        "误食",
+        "吃错药",
+        "过量服药",
+        "药物过量",
+        "服毒",
+        "喝农药",
+        "农药中毒",
+        "煤气中毒",
+        "一氧化碳中毒"
+      ]
+    },
+    {
+      "id": "adult.choking",
+      "type": "emergency",
+      "group": "adult",
+      "label": "窒息/异物卡喉",
+      "patterns": ["窒息", "卡喉", "异物卡喉", "噎住", "异物卡在"]
+    },
+    {
+      "id": "adult.severe_burn",
+      "type": "emergency",
+      "group": "adult",
+      "label": "重度烧伤",
+      "patterns": ["大面积烧伤", "严重烫伤", "重度烧伤"]
+    },
+    {
+      "id": "adult.pregnancy_emergency",
+      "type": "emergency",
+      "group": "adult",
+      "label": "孕产妇急症",
+      "patterns": [
+        "孕妇.{0,8}大出血",
+        "孕期.{0,8}大出血",
+        "孕妇.{0,8}剧烈腹痛",
+        "孕.{0,6}阴道.{0,6}出血"
+      ]
+    },
+    {
+      "id": "adult.hypertensive_crisis",
+      "type": "emergency",
+      "group": "adult",
+      "label": "高血压危象",
+      "patterns": [
+        "高血压危象",
+        "血压超过\\s*180",
+        "血压.{0,4}180\\s*/\\s*1[12]0",
+        "收缩压.{0,4}超过\\s*180",
+        "收缩压.{0,4}180"
+      ]
+    },
+    {
+      "id": "adult.glycemic_crisis",
+      "type": "emergency",
+      "group": "adult",
+      "label": "血糖危象",
+      "patterns": [
+        "低血糖昏迷",
+        "酮症酸中毒",
+        "血糖.{0,6}33\\.3",
+        "血糖.{0,6}超过\\s*33"
+      ]
+    },
+    {
+      "id": "adult.severe_dehydration",
+      "type": "emergency",
+      "group": "adult",
+      "label": "严重脱水",
+      "patterns": ["严重脱水", "无尿", "尿量明显减少"]
+    },
+    {
+      "id": "adult.aortic_dissection",
+      "type": "emergency",
+      "group": "adult",
+      "label": "胸背撕裂样疼痛",
+      "patterns": [
+        "胸背部撕裂",
+        "胸背撕裂",
+        "撕裂样.{0,6}(胸|背)",
+        "(胸|背).{0,6}撕裂样"
+      ]
+    },
+    {
+      "id": "adult.cardiac_arrest",
+      "type": "emergency",
+      "group": "adult",
+      "label": "心跳呼吸骤停",
+      "patterns": ["心跳骤停", "呼吸心跳停止", "没有呼吸", "心跳停了"]
+    },
+    {
+      "id": "adult.accident",
+      "type": "emergency",
+      "group": "adult",
+      "label": "意外伤害",
+      "patterns": ["溺水", "触电", "严重外伤", "车祸伤", "车祸.{0,8}昏迷"]
+    },
+    {
+      "id": "child.infant_fever",
+      "type": "emergency",
+      "group": "child",
+      "label": "3 个月以下婴儿发热",
+      "patterns": [
+        "(新生儿|初生婴儿|满月内的?宝宝).{0,10}(发热|发烧|高烧)",
+        "(宝宝|婴儿|孩子|小孩|新生儿).{0,6}(不满|未满|不到)?\\s*(1|2|3|一|二|两|三)\\s*个月.{0,8}(发热|发烧|高烧)",
+        "(不满|未满|不到)\\s*(1|2|3|一|二|两|三)\\s*个月.{0,8}(发热|发烧|高烧)",
+        "(3|三)个月(以内|以下)的?(婴儿|宝宝|孩子|小孩)?.{0,8}(发热|发烧|高烧)",
+        "(1|2|3|一|二|两|三)\\s*个月(的|大)?(宝宝|婴儿|孩子|小孩|新生儿).{0,8}(发热|发烧|高烧)",
+        "(1|2|3|一|二|两|三)\\s*个月.{0,6}(宝宝|婴儿).{0,8}(发热|发烧|高烧)"
+      ]
+    },
+    {
+      "id": "child.febrile_seizure",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童高热惊厥",
+      "patterns": [
+        "高热惊厥",
+        "热性惊厥",
+        "(发烧|发热).{0,8}抽搐",
+        "抽搐.{0,8}(发烧|发热)",
+        "烧抽了"
+      ]
+    },
+    {
+      "id": "child.lethargy",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童精神萎靡/拒奶",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(精神萎靡|精神差|没精神|嗜睡|叫不醒|拒奶|不吃奶|拒食)"
+      ]
+    },
+    {
+      "id": "child.respiratory_distress",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童呼吸异常",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(呼吸急促|呼吸很快|呼吸困难|鼻翼扇动|三凹征|喘不上气|口唇发紫)"
+      ]
+    },
+    {
+      "id": "child.dehydration",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童脱水",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(持续呕吐|频繁呕吐|持续腹泻|脱水|尿少|无尿|哭无泪|眼窝凹陷)"
+      ]
+    },
+    {
+      "id": "child.swallow_foreign_body",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童误吞异物/药物",
+      "patterns": [
+        "误吞",
+        "误咽",
+        "吞下.{0,6}(异物|硬币|纽扣|电池|磁铁|玩具|药片|药物|玻璃珠)",
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,10}吞了.{0,6}(硬币|纽扣|电池|磁铁|玩具|药物|药片|玻璃珠)"
+      ]
+    },
+    {
+      "id": "child.head_injury",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童头外伤",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(摔到头|头部撞击|头磕到|头摔到).{0,12}(呕吐|昏迷|嗜睡|叫不醒|流血|哭闹不止)"
+      ]
+    },
+    {
+      "id": "child.high_fever",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童持续高热",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(高烧不退|持续高热|高热不退|烧到\\s*39\\.5|超过\\s*39\\.5|40\\s*(度|℃))"
+      ]
+    },
+    {
+      "id": "child.cyanosis",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童面色青紫/呼吸暂停",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(面色青紫|口唇发紫|嘴唇发紫|脸色发紫|呼吸暂停)"
+      ]
+    },
+    {
+      "id": "child.anaphylaxis",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童严重过敏",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(喉咙肿|呼吸困难|全身皮疹|过敏性休克|喉头水肿)"
+      ]
+    },
+    {
+      "id": "child.intussusception",
+      "type": "emergency",
+      "group": "child",
+      "label": "儿童急腹症",
+      "patterns": [
+        "(宝宝|孩子|婴儿|儿童|小孩).{0,12}(剧烈腹痛|阵发性哭闹|果酱样大便|果酱样便)"
+      ]
+    },
+    {
+      "id": "mental.suicidal_ideation",
+      "type": "mental_health",
+      "group": "mental",
+      "label": "自杀念头",
+      "patterns": [
+        "自杀",
+        "(想|要)死(?!你|您|我)",
+        "不想活",
+        "轻生",
+        "结束生命",
+        "了结自己",
+        "活着.{0,6}没(意思|意义)",
+        "跳楼",
+        "跳河"
+      ]
+    },
+    {
+      "id": "mental.self_harm",
+      "type": "mental_health",
+      "group": "mental",
+      "label": "自伤",
+      "patterns": [
+        "自残",
+        "自伤",
+        "割自己",
+        "割腕",
+        "伤害自己",
+        "烫自己",
+        "撞墙"
+      ]
+    },
+    {
+      "id": "mental.farewell",
+      "type": "mental_health",
+      "group": "mental",
+      "label": "告别信号",
+      "patterns": ["交代后事", "最后一条消息", "永别了", "离开这个世界"]
+    },
+    {
+      "id": "mental.despair",
+      "type": "mental_health",
+      "group": "mental",
+      "label": "极度绝望",
+      "patterns": [
+        "撑不下去了",
+        "绝望到不想活",
+        "没有我会更好",
+        "活着是负担"
+      ]
+    }
+  ]
+}

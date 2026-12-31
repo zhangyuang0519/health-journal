@@ -40,4 +40,33 @@ describe('PromptTemplates', () => {
     expect(BANNED.test(elder)).toBe(false);
     expect(BANNED.test(child)).toBe(false);
   });
+
+  it('红旗命中时强化 system prompt：急症 120 / 心理危机 12356，且不含禁用词', () => {
+    const context = {
+      memberId: 1n,
+      name: '王奶奶',
+      age: 71,
+      ageGroup: 'elder' as const,
+      summary: '称呼：王奶奶  性别：女  年龄：71 岁',
+    };
+    const normal = templates.buildSystemPrompt(context);
+    expect(normal).not.toContain('紧急红旗症状');
+    expect(normal).not.toContain('可能涉及心理危机');
+
+    const emergency = templates.buildSystemPrompt(context, {
+      redFlagType: 'emergency',
+    });
+    expect(emergency).toContain('紧急红旗症状');
+    expect(emergency).toContain('立即拨打 120');
+    expect(emergency).toContain('第一句话');
+    expect(BANNED.test(emergency)).toBe(false);
+
+    const mental = templates.buildSystemPrompt(context, {
+      redFlagType: 'mental_health',
+    });
+    expect(mental).toContain('心理危机');
+    expect(mental).toContain('12356');
+    expect(mental).toContain('第一句话');
+    expect(BANNED.test(mental)).toBe(false);
+  });
 });

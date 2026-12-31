@@ -9,7 +9,7 @@ import { PromptTemplates } from './prompt-templates.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { ChatService, wrapUserData } from './chat.service.js';
 import type { IntentClassifier } from './safety/intent-classifier.js';
-import type { OutputGuard } from './safety/output-guard.js';
+import { OutputGuard } from './safety/output-guard.js';
 import { PiiRedactor } from './safety/pii-redactor.js';
 import type { RedFlagDetector } from './safety/red-flag.detector.js';
 import type { TopicGuard } from './safety/topic-guard.js';
@@ -50,6 +50,7 @@ function makeConversation(overrides: Record<string, unknown> = {}) {
 
 interface HarnessOptions {
   historyDesc?: unknown[];
+  intentHistoryDesc?: unknown[];
   redFlag?: boolean;
   topicBlocked?: boolean;
   topicReply?: string;
@@ -63,10 +64,18 @@ function makeHarness(options: HarnessOptions = {}) {
   const log: string[] = [];
   let capturedMessages: LlmMessage[] = [];
   let capturedSystemPrompt = '';
+  const intentInputs: Array<{
+    content: string;
+    history?: Array<{ role: string; content: string }>;
+  }> = [];
 
   const prisma = {
     message: {
-      findMany: vi.fn(async () => {
+      findMany: vi.fn(async (args?: { take?: number }) => {
+        if (args?.take === 4) {
+          log.push('intentHistory');
+          return options.intentHistoryDesc ?? [];
+        }
         log.push('history');
         return options.historyDesc ?? [];
       }),
@@ -141,8 +150,9 @@ function makeHarness(options: HarnessOptions = {}) {
   };
 
   const intentClassifier = {
-    classify: vi.fn(async () => {
+    classify: vi.fn(async (input: (typeof intentInputs)[number]) => {
       log.push('intent');
+      intentInputs.push(input);
       return (
         options.intent ?? { intent: 'health', code: 1 }
       ) as Awaited<ReturnType<IntentClassifier['classify']>>;
@@ -153,7 +163,12 @@ function makeHarness(options: HarnessOptions = {}) {
     check: vi.fn(async () => {
       log.push('topic');
       return options.topicBlocked
-        ? { blocked: true, reply: options.topicReply ?? '预置引导话术' }
+        ? {
+            blocked: true,
+            reply: options.topicReply ?? '预置引导话术',
+            quickReplies: ['血压高平时吃什么要注意？'],
+            count: 1,
+          }
         : { blocked: false };
     }),
   };
@@ -161,16 +176,22 @@ function makeHarness(options: HarnessOptions = {}) {
   const redFlagDetector = {
     detect: vi.fn(() => {
       log.push('flag');
-      return options.redFlag ?? false;
+      const hit = options.redFlag ?? false;
+      return {
+        hit,
+        type: hit ? ('emergency' as const) : null,
+        ruleIds: hit ? ['adult.chest_pain'] : [],
+      };
     }),
   };
 
-  const outputGuard = {
-    filter: vi.fn((text: string) => {
-      log.push('output');
-      return options.output ? options.output(text) : text;
-    }),
-  };
+  const outputGuard = new OutputGuard();
+  const originalFilter = outputGuard.filter.bind(outputGuard);
+  const filter = vi.fn((text: string) => {
+    log.push('output');
+    return options.output ? options.output(text) : originalFilter(text);
+  });
+  outputGuard.filter = filter;
 
   const service = new ChatService(
     provider,
@@ -180,7 +201,7 @@ function makeHarness(options: HarnessOptions = {}) {
     intentClassifier as unknown as IntentClassifier,
     topicGuard as unknown as TopicGuard,
     redFlagDetector as unknown as RedFlagDetector,
-    outputGuard as unknown as OutputGuard,
+    outputGuard,
     prisma as unknown as PrismaService,
   );
 
@@ -190,9 +211,11 @@ function makeHarness(options: HarnessOptions = {}) {
     prisma,
     contextBuilder,
     intentClassifier,
+    intentInputs,
     topicGuard,
     redFlagDetector,
     outputGuard,
+    filterSpy: filter,
     getMessages: () => capturedMessages,
     getSystemPrompt: () => capturedSystemPrompt,
   };
@@ -225,10 +248,9 @@ describe('ChatService', () => {
       }),
     );
 
-    // 事件：先 delta 后 done
-    expect(events[0]).toEqual({ type: 'delta', content: '甲' });
-    expect(events[1]).toEqual({ type: 'delta', content: '乙' });
-    const done = events[2];
+    // 事件：按句缓冲过滤后下发 delta，最后 done
+    expect(events[0]).toEqual({ type: 'delta', content: '甲乙' });
+    const done = events[1];
     expect(done.type).toBe('done');
     expect(done.userMessage).toMatchObject({
       id: '101',
@@ -311,7 +333,36 @@ describe('ChatService', () => {
     });
   });
 
-  it('红旗命中与输出过滤生效，并写入 assistant 元数据', async () => {
+  it('意图识别传入最近 2 轮对话（按时间正序）', async () => {
+    const h = makeHarness({
+      intentHistoryDesc: [
+        makeMessage({ id: 2n, role: 2, content: '之前回复' }),
+        makeMessage({
+          id: 1n,
+          role: 1,
+          content: '我电话 13900139000 血压高',
+        }),
+      ],
+    });
+
+    await collect(
+      h.service.streamReply({
+        userId: 9n,
+        conversation: { id: 10n, memberId: 5n },
+        content: '那要注意什么',
+      }),
+    );
+
+    expect(h.intentInputs[0]).toEqual({
+      content: '那要注意什么',
+      history: [
+        { role: 'user', content: '我电话 13900139000 血压高' },
+        { role: 'assistant', content: '之前回复' },
+      ],
+    });
+  });
+
+  it('红旗命中时强化 system prompt、输出过滤生效并写入 assistant 元数据', async () => {
     const h = makeHarness({
       redFlag: true,
       output: () => '已过滤回答',
@@ -325,12 +376,14 @@ describe('ChatService', () => {
       }),
     );
 
-    expect(events[0]).toEqual({ type: 'delta', content: '甲' });
+    expect(events[0]).toEqual({ type: 'delta', content: '已过滤回答' });
     const done = events.at(-1);
     expect(done.assistantMessage.content).toBe('已过滤回答');
     expect(done.assistantMessage.redFlagHit).toBe(true);
     expect(done.userMessage.redFlagHit).toBe(true);
-    expect(h.outputGuard.filter).toHaveBeenCalledWith('甲乙');
+    expect(h.filterSpy).toHaveBeenCalledWith('甲乙');
+    expect(h.getSystemPrompt()).toContain('紧急红旗症状');
+    expect(h.getSystemPrompt()).toContain('120');
     expect(h.prisma.message.create).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
@@ -340,6 +393,37 @@ describe('ChatService', () => {
         }) as unknown,
       }),
     );
+  });
+
+  it('输出过滤按句缓冲：剂量表述在流式过程中就被替换，展示与落库一致', async () => {
+    const h = makeHarness({
+      stream: async function* () {
+        yield { type: 'delta' as const, content: '每次吃 2' };
+        yield { type: 'delta' as const, content: '00mg。' };
+        yield { type: 'delta' as const, content: '多喝水。' };
+        yield {
+          type: 'done' as const,
+          usage: { model: 'test-model', promptTokens: 10, completionTokens: 6 },
+        };
+      },
+    });
+
+    const events = await collect(
+      h.service.streamReply({
+        userId: 9n,
+        conversation: { id: 10n, memberId: 5n },
+        content: '头疼吃什么药',
+      }),
+    );
+
+    const deltas = events
+      .filter((event) => event.type === 'delta')
+      .map((event) => event.content as string);
+    expect(deltas.join('')).not.toContain('200mg');
+    expect(deltas.join('')).toContain('请遵医嘱');
+    expect(deltas).toEqual(['每次吃 请遵医嘱。', '多喝水。']);
+    const done = events.at(-1);
+    expect(done.assistantMessage.content).toBe(deltas.join(''));
   });
 
   it('偏题被 topic-guard 拦截时不调用模型，直接落库固定回复', async () => {

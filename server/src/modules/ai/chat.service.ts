@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   toPublicConversation,
@@ -58,13 +63,15 @@ export function wrapUserData(content: string): string {
 }
 
 /**
- * AI 问答编排（步骤 11 最小版）。
+ * AI 问答编排（步骤 12 安全流水线）。
  * 流水线顺序固定（AGENTS.md §6）：
  * 意图识别 → 偏题计数 → 红旗检测 → PII 脱敏 → 上下文构建 → 模型调用 → 输出过滤 → 落库
- * 其中意图识别/偏题计数/红旗检测/输出过滤在步骤 11 为透传占位，步骤 12 接入实现。
+ * 日志只记录意图/模型/token/延迟/是否命中红旗，不记录用户内容与健康数据。
  */
 @Injectable()
 export class ChatService {
+  private readonly logger = new Logger(ChatService.name);
+
   constructor(
     @Inject(LLM_PROVIDER) private readonly provider: LlmProvider,
     private readonly contextBuilder: ContextBuilder,
@@ -82,12 +89,23 @@ export class ChatService {
   }
 
   async *streamReply(input: ChatStreamInput): AsyncGenerator<ChatStreamEvent> {
-    // 1. 意图识别（步骤 12 接入分类模型）
+    // 1. 意图识别：最近 2 轮对话 + 当前消息（分类器内部做 PII 脱敏）
+    const intentHistoryRows = await this.recentMessages(
+      input.conversation.id,
+      4,
+    );
+    const intentHistory = intentHistoryRows
+      .filter((message) => message.role === 1 || message.role === 2)
+      .map((message) => ({
+        role: message.role === 1 ? ('user' as const) : ('assistant' as const),
+        content: message.content,
+      }));
     const intent = await this.intentClassifier.classify({
       content: input.content,
+      history: intentHistory,
     });
 
-    // 2. 偏题计数 / 三次规则（步骤 12 接入 Redis 计数与预置话术）
+    // 2. 偏题计数 / 三次规则：命中后短路，不调用对话模型
     const topic = await this.topicGuard.check({
       userId: input.userId,
       memberId: input.conversation.memberId,
@@ -98,6 +116,9 @@ export class ChatService {
       const reply =
         topic.reply ??
         '这个问题超出了我的能力范围。我是健康助手，可以帮您解答健康问题。';
+      this.logger.log(
+        `偏题拦截（未调用对话模型） intent=${intent.intent} count=${topic.count ?? 0}`,
+      );
       const saved = await this.saveExchange({
         conversationId: input.conversation.id,
         memberId: input.conversation.memberId,
@@ -115,8 +136,9 @@ export class ChatService {
       return;
     }
 
-    // 3. 红旗检测（步骤 12 接入可配置规则表）
-    const redFlagHit = this.redFlagDetector.detect(input.content);
+    // 3. 红旗检测（配置词表，命中后强化 system prompt）
+    const redFlag = this.redFlagDetector.detect(input.content);
+    const redFlagHit = redFlag.hit;
 
     // 4. PII 脱敏（用户输入与历史用户消息）
     const redactedContent = this.piiRedactor.redact(input.content);
@@ -125,8 +147,10 @@ export class ChatService {
     const memberContext = await this.contextBuilder.build(
       input.conversation.memberId,
     );
-    const systemPrompt =
-      this.promptTemplates.buildSystemPrompt(memberContext);
+    const systemPrompt = this.promptTemplates.buildSystemPrompt(
+      memberContext,
+      { redFlagType: redFlag.type },
+    );
     const recent = await this.recentMessages(
       input.conversation.id,
       MAX_CONTEXT_HISTORY,
@@ -149,8 +173,9 @@ export class ChatService {
       content: wrapUserData(redactedContent),
     });
 
-    // 6. 模型调用（SSE 流式）
+    // 6. 模型调用（SSE 流式）+ 7. 输出过滤（按句缓冲过滤后下发，落库与展示一致）
     const startedAt = Date.now();
+    const outputStream = this.outputGuard.createStreamFilter();
     let fullContent = '';
     let usage: LlmUsage = {
       model: this.provider.model,
@@ -162,26 +187,31 @@ export class ChatService {
       maxTokens: 800,
     })) {
       if (chunk.type === 'delta') {
-        fullContent += chunk.content;
-        yield { type: 'delta', content: chunk.content };
+        const safeChunk = outputStream.push(chunk.content);
+        if (safeChunk.length > 0) {
+          fullContent += safeChunk;
+          yield { type: 'delta', content: safeChunk };
+        }
       } else {
         usage = chunk.usage;
       }
+    }
+    const tail = outputStream.flush();
+    if (tail.length > 0) {
+      fullContent += tail;
+      yield { type: 'delta', content: tail };
     }
     if (fullContent.trim().length === 0) {
       throw new Error('LLM_EMPTY_RESPONSE');
     }
     const latencyMs = Math.max(0, Date.now() - startedAt);
 
-    // 7. 输出过滤（步骤 12 接入药剂量/敏感词过滤）
-    const filtered = this.outputGuard.filter(fullContent);
-
     // 8. 落库（用户消息 + 助手消息 + 会话更新）
     const saved = await this.saveExchange({
       conversationId: input.conversation.id,
       memberId: input.conversation.memberId,
       userContent: input.content,
-      assistantContent: filtered,
+      assistantContent: fullContent,
       intent: intent.code,
       isOffTopic: false,
       redFlagHit,
@@ -190,6 +220,9 @@ export class ChatService {
       completionTokens: usage.completionTokens,
       latencyMs,
     });
+    this.logger.log(
+      `AI 问答完成 intent=${intent.intent} model=${usage.model} redFlagHit=${redFlagHit} promptTokens=${usage.promptTokens} completionTokens=${usage.completionTokens} latencyMs=${latencyMs}`,
+    );
     yield { type: 'done', ...saved };
   }
 

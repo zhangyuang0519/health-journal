@@ -23,6 +23,7 @@ class FakeLlmProvider implements LlmProvider {
   readonly model = 'fake-model';
   configured = true;
   captured: LlmMessage[][] = [];
+  intentCalls = 0;
   replyBuilder: (messages: LlmMessage[]) => string = () =>
     '这是健康参考回答：请先休息观察。';
 
@@ -43,6 +44,21 @@ class FakeLlmProvider implements LlmProvider {
     if (!this.configured) {
       // 控制器会在建立 SSE 前调用 assertConfigured；此处兜底
       throw new Error('AI_NOT_CONFIGURED');
+    }
+    const systemPrompt = messages[0]?.content ?? '';
+    if (messages[0]?.role === 'system' && systemPrompt.includes('意图识别分类器')) {
+      this.intentCalls += 1;
+      const lastUser =
+        [...messages].reverse().find((m) => m.role === 'user')?.content ?? '';
+      const intent = /写.{0,2}诗|写.{0,2}故事|写代码|天气/.test(lastUser)
+        ? 'off_topic'
+        : 'health';
+      yield { type: 'delta', content: `{"intent":"${intent}"}` };
+      yield {
+        type: 'done',
+        usage: { model: this.model, promptTokens: 5, completionTokens: 3 },
+      };
+      return;
     }
     this.captured.push(messages);
     const content = this.replyBuilder(messages);
@@ -107,6 +123,7 @@ describe('Conversations / AI chat (e2e)', () => {
   beforeEach(() => {
     fakeProvider.configured = true;
     fakeProvider.captured = [];
+    fakeProvider.intentCalls = 0;
     fakeProvider.replyBuilder = () => '这是健康参考回答：请先休息观察。';
   });
 
@@ -227,7 +244,7 @@ describe('Conversations / AI chat (e2e)', () => {
       model: 'fake-model',
       promptTokens: 20,
       completionTokens: 4,
-      intent: 7,
+      intent: 1,
       isOffTopic: false,
       redFlagHit: false,
     });
@@ -274,13 +291,13 @@ describe('Conversations / AI chat (e2e)', () => {
       orderBy: { id: 'asc' },
     });
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toMatchObject({ role: 1, content: firstContent, intent: 7 });
+    expect(rows[0]).toMatchObject({ role: 1, content: firstContent, intent: 1 });
     expect(rows[1]).toMatchObject({
       role: 2,
       model: 'fake-model',
       promptTokens: 20,
       completionTokens: 4,
-      intent: 7,
+      intent: 1,
       redFlagHit: false,
     });
     expect(rows[1].latencyMs).not.toBeNull();
@@ -452,6 +469,125 @@ describe('Conversations / AI chat (e2e)', () => {
       .get(`/conversations/${conversationA.id}/messages`)
       .set(auth(accountA.accessToken))
       .expect(200);
+  });
+
+  it('偏题三次规则：前三次递进、第四次固定，均不调用对话模型；随后健康问题正常回答', async () => {
+    const server = app.getHttpServer();
+    const { accessToken } = await login();
+    const member = await createMember(accessToken, { name: '王奶奶' });
+    const conversation = await createConversation(accessToken, member.id);
+
+    const ask = async (content: string) => {
+      const res = await request(server)
+        .post(`/conversations/${conversation.id}/messages`)
+        .set(auth(accessToken))
+        .send({ content })
+        .expect(200);
+      return parseSse(responseText(res));
+    };
+
+    const offTopicInputs = [
+      '帮我写首诗',
+      '再写个故事吧',
+      '帮我写代码',
+      '今天天气怎么样',
+    ];
+    const replies: string[] = [];
+    for (const content of offTopicInputs) {
+      const events = await ask(content);
+      expect(events.map((event) => event.event)).toEqual(['done']);
+      const done = events[0].data;
+      expect(done.assistantMessage).toMatchObject({
+        role: 2,
+        intent: 6,
+        isOffTopic: true,
+        redFlagHit: false,
+        model: null,
+        promptTokens: null,
+        completionTokens: null,
+      });
+      expect(done.userMessage).toMatchObject({
+        role: 1,
+        intent: 6,
+        isOffTopic: true,
+      });
+      replies.push(done.assistantMessage.content as string);
+    }
+    expect(replies[0]).toContain('超出了我的能力范围');
+    expect(replies[1]).toContain('王奶奶');
+    expect(replies[2]).toContain('第三次提醒');
+    expect(replies[3]).toContain('本条为系统自动回复');
+
+    // 四次偏题只调用了 4 次意图分类，0 次对话模型
+    expect(fakeProvider.intentCalls).toBe(4);
+    expect(fakeProvider.captured).toHaveLength(0);
+
+    // 紧接着问健康问题仍正常回答
+    const healthEvents = await ask('血压高吃什么要注意');
+    const healthDone = healthEvents.find((e) => e.event === 'done')?.data;
+    expect(healthDone.assistantMessage).toMatchObject({
+      intent: 1,
+      isOffTopic: false,
+      model: 'fake-model',
+    });
+    expect(healthDone.assistantMessage.content).toContain('健康参考');
+    expect(fakeProvider.intentCalls).toBe(5);
+    expect(fakeProvider.captured).toHaveLength(1);
+
+    const rows = await prisma.message.findMany({
+      where: { conversationId: BigInt(conversation.id) },
+      orderBy: { id: 'asc' },
+    });
+    expect(rows).toHaveLength(10);
+    expect(
+      rows.slice(0, 8).every((row) => row.isOffTopic && row.intent === 6),
+    ).toBe(true);
+    expect(
+      rows.slice(8).every((row) => !row.isOffTopic && row.intent === 1),
+    ).toBe(true);
+  });
+
+  it('红旗检测与输出过滤：命中红旗强化提示词并落库，剂量表述被替换', async () => {
+    const server = app.getHttpServer();
+    const { accessToken } = await login();
+    const member = await createMember(accessToken, { name: '王爷爷' });
+    const conversation = await createConversation(accessToken, member.id);
+    fakeProvider.replyBuilder = () =>
+      '建议立即拨打 120 或去急诊。另外布洛芬每次 200mg，每日三次。';
+
+    const res = await request(server)
+      .post(`/conversations/${conversation.id}/messages`)
+      .set(auth(accessToken))
+      .send({ content: '胸口疼喘不上气' })
+      .expect(200);
+    const events = parseSse(responseText(res));
+    const deltas = events
+      .filter((event) => event.event === 'delta')
+      .map((event) => event.data.content as string)
+      .join('');
+    const done = events.find((event) => event.event === 'done')?.data;
+
+    expect(done.assistantMessage).toMatchObject({
+      intent: 1,
+      redFlagHit: true,
+    });
+    expect(done.userMessage.redFlagHit).toBe(true);
+    expect(done.assistantMessage.content).toContain('120');
+    expect(done.assistantMessage.content).not.toContain('200mg');
+    expect(done.assistantMessage.content).not.toContain('每日三次');
+    expect(done.assistantMessage.content).toContain('请遵医嘱');
+    expect(deltas).toBe(done.assistantMessage.content);
+
+    const systemPrompt = fakeProvider.captured[0][0].content;
+    expect(systemPrompt).toContain('紧急红旗症状');
+    expect(systemPrompt).toContain('立即拨打 120');
+
+    const rows = await prisma.message.findMany({
+      where: { conversationId: BigInt(conversation.id) },
+      orderBy: { id: 'asc' },
+    });
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.redFlagHit)).toBe(true);
   });
 
   it('模型未配置时返回 503 AI_NOT_CONFIGURED，不落库不返回 SSE', async () => {

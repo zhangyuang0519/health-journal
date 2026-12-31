@@ -73,6 +73,12 @@ export class OpenAICompatibleProvider implements LlmProvider {
     this.assertConfigured();
 
     const model = options?.model ?? this.model;
+    const timeoutMs =
+      typeof options?.timeoutMs === 'number' &&
+      Number.isFinite(options.timeoutMs) &&
+      options.timeoutMs > 0
+        ? options.timeoutMs
+        : this.timeoutMs;
     const body = {
       model,
       messages,
@@ -91,7 +97,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch {
       throw new LlmUpstreamError('request_failed');
