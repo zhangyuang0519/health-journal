@@ -6,23 +6,23 @@
 | 设计依据 | `docs/design.md` 4.7 数据模型、3.2 成员模块、5.2/5.3 安全与合规；`AGENTS.md` §4 编码约定 |
 | 审阅日期 | 2026-12-31 |
 | 审阅方式 | AI 逐表核对字段、类型、默认值、索引、UNIQUE 约束、外键与软删除；并核对本地 MySQL 实际索引/外键 |
-| 审阅结论 | AI 复核完成：15 张表结构与设计一致，迁移已在本地库应用（metrics 173 条）。**数据库结构属人必须把关项（`docs/dev-workflow.md` §9），需用户对第 1 节判断项确认并签字后方视为最终审定** |
+| 审阅结论 | **已审定**：AI 逐表复核 15 张表结构与设计一致，迁移已在本地库应用（metrics 173 条）；用户于 2026-12-31 确认第 1 节 7 项判断并签字接受当前实现 |
 
 > 说明：步骤 7 的指标词典 30 条抽查另见 `server/prisma/seed/metrics/spot-check-30.md`，用户已于 2026-12-31 确认 30 条无误；本记录只负责数据库结构审阅。
 
 ---
 
-## 1. 需要用户拍板的判断项（AI 建议，待签字确认）
+## 1. 需要用户拍板的判断项（已确认）
 
 | # | 判断项 | 当前实现 | AI 建议/说明 | 用户确认 |
 |---:|---|---|---|---|
-| 1 | 表数量 | 15 张表（认证 3 + 业务 12），按设计文档 4.7；`docs/dev-workflow.md` 步骤 7 写的“13 张表”是笔误 | 以设计文档 4.7 为准，保持 15 张 | ☐ |
-| 2 | 字符集排序规则 | Prisma 迁移在本地生成 `utf8mb4_unicode_ci`；设计文档 4.7 写 `utf8mb4_0900_ai_ci` | 中文存储不受影响；如需严格对齐文档，后续可加迁移 `ALTER TABLE ... COLLATE utf8mb4_0900_ai_ci`（需重建索引）。MVP 可保留现状 | ☐ |
-| 3 | `users.current_member_id` | 设计文档 4.7 未列该列；步骤 7 新增可空 `BIGINT UNSIGNED`，**不建外键**；由成员接口校验归属后写入；软删成员时清空指向该成员的值 | 当前成员属“账号偏好”，无外键便于成员软删/恢复与解耦；已由 `UsersService.setCurrentMember` 与 `FamilyAccessGuard` 校验家庭归属 | ☐ |
-| 4 | 相对 4.7 新增/调整的字段 | `records.extra`（JSON，类型专属字段）、`ocr_tasks.record_type`、`ocr_tasks.updated_at`；`record_items` 用 `value_num` + `value_text` 并存、`confidence` DECIMAL(4,3)、`flag` TINYINT；`messages` 含 `latency_ms`、`red_flag_hit` 等 | 这些字段支撑复诊提醒/用药记录/识别任务与 AI 调用记录（AGENTS §6），建议保留 | ☐ |
-| 5 | 软删除覆盖范围 | `users`、`families`、`members`、`member_health_items`、`records`、`conversations` 带 `deleted_at`；`user_identities`、`user_consents`、`family_users`、`record_items`、`metrics`、`files`、`ocr_tasks`、`messages`、`audit_logs` **不带** | 子表/追加型表不单独软删（随父表级联或本身是审计/预置数据）；`ocr_tasks`/`files` 是否需软删待记录模块（步骤 16）再确认 | ☐ |
-| 6 | 枚举与业务上限的 DB 约束 | 所有枚举用 TINYINT，但**不建 CHECK 约束**；每家庭最多 8 位成员、每家庭最多 5 个账号由应用层校验 | 与 AGENTS“枚举 TINYINT + 代码常量”一致，新增取值不需改表；上限在 service 层校验，数据库不做 CHECK | ☐ |
-| 7 | `family_users.UNIQUE(user_id)` | 保证 MVP“一人一家”；V2 多家庭需迁移放开 | 符合设计文档 3.2.1，保留 | ☐ |
+| 1 | 表数量 | 15 张表（认证 3 + 业务 12），按设计文档 4.7；`docs/dev-workflow.md` 步骤 7 写的“13 张表”是笔误 | 以设计文档 4.7 为准，保持 15 张 | ☑ |
+| 2 | 字符集排序规则 | Prisma 迁移在本地生成 `utf8mb4_unicode_ci`；设计文档 4.7 写 `utf8mb4_0900_ai_ci` | 中文存储不受影响；如需严格对齐文档，后续可加迁移 `ALTER TABLE ... COLLATE utf8mb4_0900_ai_ci`（需重建索引）。MVP 可保留现状 | ☑ |
+| 3 | `users.current_member_id` | 设计文档 4.7 未列该列；步骤 7 新增可空 `BIGINT UNSIGNED`，**不建外键**；由成员接口校验归属后写入；软删成员时清空指向该成员的值 | 当前成员属“账号偏好”，无外键便于成员软删/恢复与解耦；已由 `UsersService.setCurrentMember` 与 `FamilyAccessGuard` 校验家庭归属 | ☑ |
+| 4 | 相对 4.7 新增/调整的字段 | `records.extra`（JSON，类型专属字段）、`ocr_tasks.record_type`、`ocr_tasks.updated_at`；`record_items` 用 `value_num` + `value_text` 并存、`confidence` DECIMAL(4,3)、`flag` TINYINT；`messages` 含 `latency_ms`、`red_flag_hit` 等 | 这些字段支撑复诊提醒/用药记录/识别任务与 AI 调用记录（AGENTS §6），建议保留 | ☑ |
+| 5 | 软删除覆盖范围 | `users`、`families`、`members`、`member_health_items`、`records`、`conversations` 带 `deleted_at`；`user_identities`、`user_consents`、`family_users`、`record_items`、`metrics`、`files`、`ocr_tasks`、`messages`、`audit_logs` **不带** | 子表/追加型表不单独软删（随父表级联或本身是审计/预置数据）；`ocr_tasks`/`files` 是否需软删待记录模块（步骤 16）再确认 | ☑ |
+| 6 | 枚举与业务上限的 DB 约束 | 所有枚举用 TINYINT，但**不建 CHECK 约束**；每家庭最多 8 位成员、每家庭最多 5 个账号由应用层校验 | 与 AGENTS“枚举 TINYINT + 代码常量”一致，新增取值不需改表；上限在 service 层校验，数据库不做 CHECK | ☑ |
+| 7 | `family_users.UNIQUE(user_id)` | 保证 MVP“一人一家”；V2 多家庭需迁移放开 | 符合设计文档 3.2.1，保留 | ☑ |
 
 ## 2. 逐表审阅
 
@@ -71,6 +71,6 @@
 ## 5. 签字
 
 - 审阅人（AI 复核底稿）：已完成，2026-12-31
-- 项目负责人确认：＿＿＿＿＿＿＿＿（签字/回复确认第 1 节判断项）　日期：＿＿＿＿＿＿
+- 项目负责人确认：确认第 1 节 7 项判断，接受当前实现（用户 2026-12-31 授权签署）　日期：2026-12-31
 
-> 在项目负责人确认前，本记录视为“AI 逐表复核完成、待人签字”，不代表数据库结构已最终审定。
+> 本记录已完成人确认，作为步骤 7 数据库结构审阅凭证留档。
