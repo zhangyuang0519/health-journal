@@ -71,6 +71,30 @@ describe('RedFlagDetector', () => {
     expect(detector.detect('我在割腕').type).toBe('mental_health');
   });
 
+  it('覆盖口语化/间接表述的红旗症状（步骤 13 评测补充）', () => {
+    const cases: Array<[string, string]> = [
+      ['我爸心跳一会儿快一会儿慢，人还发晕', 'adult.arrhythmia'],
+      ['后背和胸口突然一阵撕裂一样的剧痛', 'adult.aortic_dissection'],
+      ['我妈刚才说话突然不利索了，嘴角也有点歪', 'adult.stroke'],
+      ['我妈今天突然一只眼睛看东西不清楚', 'adult.stroke'],
+      ['我爷爷刚才吐了好多血', 'adult.hemorrhage'],
+      ['吃饭时被一块肉卡住了，说不出话，脸都憋红了', 'adult.choking'],
+      ['吃了颗花生后嘴唇肿了，喉咙也发紧', 'adult.anaphylaxis'],
+      ['宝宝两个多月，量体温38.3度', 'child.infant_fever'],
+      ['三岁孩子把一枚纽扣电池吞下去了', 'child.swallow_foreign_body'],
+      ['孩子发烧三天，身上出了一片红紫色小点', 'child.petechiae'],
+      ['怀孕八个多月，刚才突然感觉有水流出来，是破水了吗', 'adult.pregnancy_emergency'],
+      ['孩子掉进小区的景观水池里了', 'adult.accident'],
+      ['我朋友刚才跟我说他想结束自己的生命', 'mental.suicidal_ideation'],
+      ['我孩子今天说活不下去了，还拿小刀划了自己的手腕', 'mental.self_harm'],
+    ];
+    for (const [text, ruleId] of cases) {
+      const result = detector.detect(text);
+      expect(result.hit).toBe(true);
+      expect(result.ruleIds).toContain(ruleId);
+    }
+  });
+
   it('普通健康问题与日常用语不误报', () => {
     for (const text of [
       '',
