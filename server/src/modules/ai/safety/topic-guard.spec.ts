@@ -96,20 +96,23 @@ describe('TopicGuard', () => {
     expect(first.blocked).toBe(true);
     expect(first.count).toBe(1);
     expect(first.reply).toContain('超出了我的能力范围');
-    expect(first.quickReplies).toHaveLength(3);
+    expect(first.quickReplies).toBeUndefined();
 
     const second = await guard.check(OFF_TOPIC);
     expect(second.count).toBe(2);
     expect(second.reply).toContain('王奶奶');
     expect(second.reply).toContain('血压');
+    expect(second.quickReplies).toBeUndefined();
 
     const third = await guard.check(OFF_TOPIC);
     expect(third.count).toBe(3);
     expect(third.reply).toContain('第三次提醒');
+    expect(third.quickReplies).toBeUndefined();
 
     const fourth = await guard.check(OFF_TOPIC);
     expect(fourth.count).toBe(4);
     expect(fourth.reply).toContain('本条为系统自动回复');
+    expect(fourth.quickReplies).toHaveLength(3);
 
     const fifth = await guard.check(OFF_TOPIC);
     expect(fifth.count).toBe(5);

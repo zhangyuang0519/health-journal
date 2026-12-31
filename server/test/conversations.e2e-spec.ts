@@ -512,6 +512,13 @@ describe('Conversations / AI chat (e2e)', () => {
         isOffTopic: true,
       });
       replies.push(done.assistantMessage.content as string);
+      // 第 1~3 次只有递进引导话术，不返回快捷卡片；第 4 次起附带 3 个快捷卡片
+      if (replies.length < 4) {
+        expect(done.assistantMessage.quickReplies).toBeUndefined();
+      } else {
+        expect(done.assistantMessage.quickReplies).toHaveLength(3);
+        expect(done.assistantMessage.quickReplies[0]).toContain('血压');
+      }
     }
     expect(replies[0]).toContain('超出了我的能力范围');
     expect(replies[1]).toContain('王奶奶');

@@ -104,12 +104,16 @@ export class TopicGuard {
     }
 
     const memberName = await this.resolveMemberName(input.memberId);
-    return {
+    const result: TopicGuardResult = {
       blocked: true,
       reply: this.replyFor(count, memberName),
-      quickReplies: [...this.config.quickReplies],
       count,
     };
+    // 前 3 次只给递进引导话术；第 4 次起（固定话术）才附带健康问题快捷卡片
+    if (count >= 4) {
+      result.quickReplies = [...this.config.quickReplies];
+    }
+    return result;
   }
 
   private replyFor(count: number, memberName: string): string {
