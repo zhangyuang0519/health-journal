@@ -109,6 +109,7 @@ export class ChatService {
     const topic = await this.topicGuard.check({
       userId: input.userId,
       memberId: input.conversation.memberId,
+      conversationId: input.conversation.id,
       content: input.content,
       intent: intent.intent,
     });

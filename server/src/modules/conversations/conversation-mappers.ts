@@ -60,12 +60,17 @@ export function toPublicMessage(message: Message): PublicMessage {
 }
 
 /**
- * 快捷卡片仅挂在第 4 次起的偏题固定话术上：实时 SSE 与历史消息接口共用同一映射，
- * 重进会话后第 4 次的快捷卡片仍然能展示，前 3 次不会提前出现。
+ * 快捷卡片挂在第 3 次偏题及之后的助手消息上（第 3 条话术以“下面这些问题您可以试试”结尾，
+ * 第 4 次起为固定话术）：实时 SSE 与历史消息接口共用同一映射，重进会话后仍能正确展示。
  */
 function quickRepliesFor(message: Message): string[] | undefined {
   if (message.role !== 2 || !message.isOffTopic) return undefined;
   const config = loadTopicRepliesConfig();
-  if (message.content !== config.fixedReply) return undefined;
+  if (
+    message.content !== config.replies[2] &&
+    message.content !== config.fixedReply
+  ) {
+    return undefined;
+  }
   return [...config.quickReplies];
 }

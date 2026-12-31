@@ -70,6 +70,7 @@ function makePrisma(name: string | null = '王奶奶') {
 const OFF_TOPIC = {
   userId: 9n,
   memberId: 5n,
+  conversationId: 10n,
   content: '帮我写首诗',
   intent: 'off_topic' as const,
 };
@@ -87,7 +88,7 @@ describe('TopicGuard', () => {
     expect(findUnique).not.toHaveBeenCalled();
   });
 
-  it('当日第 1/2/3 次递进话术，第 4 次起固定话术，均不调用对话模型', async () => {
+  it('当日第 1/2/3 次递进话术（第 3 次起带快捷卡片），第 4 次起固定话术，均不调用对话模型', async () => {
     const redis = makeRedis();
     const { prisma } = makePrisma('王奶奶');
     const guard = new TopicGuard(redis.redis, prisma);
@@ -107,7 +108,8 @@ describe('TopicGuard', () => {
     const third = await guard.check(OFF_TOPIC);
     expect(third.count).toBe(3);
     expect(third.reply).toContain('第三次提醒');
-    expect(third.quickReplies).toBeUndefined();
+    expect(third.reply).toContain('您可以试试');
+    expect(third.quickReplies).toHaveLength(3);
 
     const fourth = await guard.check(OFF_TOPIC);
     expect(fourth.count).toBe(4);
@@ -120,24 +122,40 @@ describe('TopicGuard', () => {
     expect(fifth.quickReplies).toHaveLength(3);
   });
 
-  it('计数 key 为 offtopic:{userId}:{北京时间日期}，TTL 到次日零点', async () => {
+  it('切换成员/新建会话（conversationId 变化）重新从第 1 次计数，不带着旧会话次数弹卡片', async () => {
+    const redis = makeRedis();
+    const { prisma } = makePrisma('王奶奶');
+    const guard = new TopicGuard(redis.redis, prisma);
+
+    for (let i = 0; i < 4; i += 1) await guard.check(OFF_TOPIC);
+
+    const otherConversation = await guard.check({
+      ...OFF_TOPIC,
+      conversationId: 11n,
+    });
+    expect(otherConversation.count).toBe(1);
+    expect(otherConversation.reply).toContain('超出了我的能力范围');
+    expect(otherConversation.quickReplies).toBeUndefined();
+  });
+
+  it('计数 key 为 offtopic:{userId}:{conversationId}:{北京时间日期}，TTL 到次日零点', async () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date('2026-12-31T15:59:00.000Z')); // 北京时间 23:59
       expect(shanghaiDay()).toBe('2026-12-31');
       expect(secondsUntilNextShanghaiMidnight()).toBe(60);
-      expect(offTopicCounterKey(9n)).toBe('offtopic:9:2026-12-31');
+      expect(offTopicCounterKey(9n, 10n)).toBe('offtopic:9:10:2026-12-31');
 
       const redis = makeRedis();
       const { prisma } = makePrisma();
       const guard = new TopicGuard(redis.redis, prisma);
       await guard.check(OFF_TOPIC);
-      expect(redis.keys).toEqual(['offtopic:9:2026-12-31']);
+      expect(redis.keys).toEqual(['offtopic:9:10:2026-12-31']);
       expect(redis.ttls).toEqual([60]);
 
       vi.setSystemTime(new Date('2026-12-31T16:01:00.000Z')); // 北京时间次日 00:01
       expect(shanghaiDay()).toBe('2027-01-01');
-      expect(offTopicCounterKey(9n)).toBe('offtopic:9:2027-01-01');
+      expect(offTopicCounterKey(9n, 10n)).toBe('offtopic:9:10:2027-01-01');
     } finally {
       vi.useRealTimers();
     }

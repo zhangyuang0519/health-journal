@@ -512,8 +512,8 @@ describe('Conversations / AI chat (e2e)', () => {
         isOffTopic: true,
       });
       replies.push(done.assistantMessage.content as string);
-      // 第 1~3 次只有递进引导话术，不返回快捷卡片；第 4 次起附带 3 个快捷卡片
-      if (replies.length < 4) {
+      // 第 1~2 次只有递进引导话术，不返回快捷卡片；第 3 次起附带 3 个快捷卡片
+      if (replies.length < 3) {
         expect(done.assistantMessage.quickReplies).toBeUndefined();
       } else {
         expect(done.assistantMessage.quickReplies).toHaveLength(3);
@@ -552,6 +552,39 @@ describe('Conversations / AI chat (e2e)', () => {
     expect(
       rows.slice(8).every((row) => !row.isOffTopic && row.intent === 1),
     ).toBe(true);
+
+    // 历史消息接口：第 3、4 条助手偏题消息带快捷卡片，前两条不带
+    const history = await request(server)
+      .get(`/conversations/${conversation.id}/messages`)
+      .set(auth(accessToken))
+      .expect(200);
+    const offTopicAssistants = history.body.data.filter(
+      (row: { role: number; isOffTopic: boolean }) =>
+        row.role === 2 && row.isOffTopic,
+    );
+    expect(offTopicAssistants).toHaveLength(4);
+    expect(offTopicAssistants[0].quickReplies).toBeUndefined();
+    expect(offTopicAssistants[1].quickReplies).toBeUndefined();
+    expect(offTopicAssistants[2].quickReplies).toHaveLength(3);
+    expect(offTopicAssistants[3].quickReplies).toHaveLength(3);
+
+    // 新建会话（切换成员/新对话）重新从第 1 次计数：不直接弹固定话术与卡片
+    const otherConversation = await createConversation(accessToken, member.id);
+    const otherRes = await request(server)
+      .post(`/conversations/${otherConversation.id}/messages`)
+      .set(auth(accessToken))
+      .send({ content: '帮我写首诗' })
+      .expect(200);
+    const otherEvents = parseSse(responseText(otherRes));
+    expect(otherEvents.map((event) => event.event)).toEqual(['done']);
+    const otherDone = otherEvents[0].data;
+    expect(otherDone.assistantMessage).toMatchObject({
+      intent: 6,
+      isOffTopic: true,
+      model: null,
+    });
+    expect(otherDone.assistantMessage.content).toContain('超出了我的能力范围');
+    expect(otherDone.assistantMessage.quickReplies).toBeUndefined();
   });
 
   it('红旗检测与输出过滤：命中红旗强化提示词并落库，剂量表述被替换', async () => {

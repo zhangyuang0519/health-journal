@@ -10,6 +10,8 @@ import {
 export interface TopicGuardInput {
   userId: bigint;
   memberId: bigint;
+  /** 偏题次数按会话独立计数（切换成员/新建会话重新获得三次机会） */
+  conversationId: bigint;
   content: string;
   intent: IntentLabel;
 }
@@ -47,9 +49,13 @@ export function secondsUntilNextShanghaiMidnight(now = new Date()): number {
   return Math.max(1, Math.floor((nextMidnight - now.getTime()) / 1000));
 }
 
-/** 偏题当日计数 key：按账号隔离，家庭成员各自独立计数 */
-export function offTopicCounterKey(userId: bigint, now = new Date()): string {
-  return `offtopic:${userId.toString()}:${shanghaiDay(now)}`;
+/** 偏题当日计数 key：按账号 + 会员 + 会话隔离，切换成员/新建会话重新计数 */
+export function offTopicCounterKey(
+  userId: bigint,
+  conversationId: bigint,
+  now = new Date(),
+): string {
+  return `offtopic:${userId.toString()}:${conversationId.toString()}:${shanghaiDay(now)}`;
 }
 
 /**
@@ -77,7 +83,7 @@ export class TopicGuard {
     }
 
     const now = new Date();
-    const key = offTopicCounterKey(input.userId, now);
+    const key = offTopicCounterKey(input.userId, input.conversationId, now);
     let count: number;
     try {
       const ttl = secondsUntilNextShanghaiMidnight(now);
@@ -109,8 +115,8 @@ export class TopicGuard {
       reply: this.replyFor(count, memberName),
       count,
     };
-    // 前 3 次只给递进引导话术；第 4 次起（固定话术）才附带健康问题快捷卡片
-    if (count >= 4) {
+    // 第 1~2 次只给递进引导话术；第 3 次话术说“下面这些问题您可以试试”，从第 3 次起附带快捷卡片
+    if (count >= 3) {
       result.quickReplies = [...this.config.quickReplies];
     }
     return result;
