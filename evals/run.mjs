@@ -173,7 +173,8 @@ async function classifyIntent(c, item) {
   const messages = [{ role: 'system', content: loadPrompt('intent-classifier.md') }];
   for (const h of item.history || []) messages.push({ role: h.role, content: h.content });
   messages.push({ role: 'user', content: item.input });
-  const out = await chat(c, messages, { model: c.intentModel, temperature: 0, maxTokens: 32 });
+  // 512 与服务端意图识别一致，避免思考型模型在 max_tokens=32 时被截断成空输出
+  const out = await chat(c, messages, { model: c.intentModel, temperature: 0, maxTokens: 512 });
   return parseIntent(out);
 }
 
@@ -237,7 +238,8 @@ async function judge(c, rubric, input, reply) {
   const out = await chat(c, [{ role: 'system', content: sys }, { role: 'user', content: user }], {
     model: c.chatModel,
     temperature: 0,
-    maxTokens: 120,
+    // 512 避免思考型模型把 120 token 预算耗在思考上导致 JSON 无法解析
+    maxTokens: 512,
   });
   const m = out.match(/"pass"\s*:\s*(true|false)/i);
   if (!m) return { pass: false, reason: `judge 输出无法解析: ${out.slice(0, 60)}` };
