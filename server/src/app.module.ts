@@ -5,7 +5,9 @@ import { CryptoModule } from './common/crypto/crypto.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { FamilyModule } from './modules/family/family.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { MembersModule } from './modules/members/members.module.js';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
 import { RedisModule } from './modules/redis/redis.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -17,7 +19,9 @@ import { UsersModule } from './modules/users/users.module.js';
     PrismaModule,
     RedisModule,
     HealthModule,
+    FamilyModule,
     UsersModule,
+    MembersModule,
     AuthModule,
   ],
   providers: [
