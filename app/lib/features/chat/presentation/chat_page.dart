@@ -11,8 +11,16 @@ import '../application/chat_controller.dart';
 import '../domain/chat_message.dart';
 import '../domain/conversation.dart';
 
-/// AI 健康问答页（步骤 11 最小版）：
+/// 偏题引导时展示的健康问题快捷卡片（与后端 topic-replies.json 的 quickReplies 保持一致）
+const List<String> _offTopicQuickReplies = [
+  '血压高平时吃什么要注意？',
+  '最近总是睡不好怎么办？',
+  '体检报告上的箭头要紧吗？',
+];
+
+/// AI 健康问答页：
 /// 顶部当前成员横幅 + 成员切换；会话历史；SSE 流式渲染；草稿自动保存；
+/// 红旗命中顶部 120 横幅；偏题引导快捷卡片；
 /// 每条 AI 回答带「AI 生成，仅供参考」标识与固定免责声明。
 class ChatPage extends ConsumerWidget {
   const ChatPage({super.key});
@@ -125,6 +133,16 @@ class _ChatViewState extends ConsumerState<_ChatView> {
       unawaited(_saveDraft());
       _showMessage(error);
     }
+  }
+
+  void _sendQuickReply(String question) {
+    if (_sending) return;
+    _inputController.text = question;
+    _inputController.selection = TextSelection.collapsed(
+      offset: question.length,
+    );
+    setState(() {});
+    unawaited(_send());
   }
 
   Future<void> _confirmDeleteConversation(
@@ -334,8 +352,75 @@ class _ChatViewState extends ConsumerState<_ChatView> {
               ),
             ),
           ),
+          if (state.messages.any((message) => message.redFlagHit))
+            _buildRedFlagBanner(theme),
           Expanded(child: _buildMessages(context, ref, state, theme)),
+          if (_showQuickReplies(state)) _buildQuickReplies(theme, state),
           _buildInputArea(theme, state),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRedFlagBanner(ThemeData theme) {
+    return Material(
+      key: const Key('chat_red_flag_banner'),
+      color: theme.colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              color: theme.colorScheme.onErrorContainer,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '紧急提示：请立即拨打 120 或前往最近医院急诊。如有情绪危机，可拨打全国心理援助热线 12356。',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onErrorContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _showQuickReplies(ChatState state) {
+    if (state.streaming || state.messages.isEmpty) return false;
+    final last = state.messages.last;
+    return last.isAssistant && last.isOffTopic;
+  }
+
+  Widget _buildQuickReplies(ThemeData theme, ChatState state) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text('您可以试试问：', style: theme.textTheme.labelLarge),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < _offTopicQuickReplies.length; i += 1)
+                ActionChip(
+                  key: Key('chat_quick_card_$i'),
+                  label: Text(_offTopicQuickReplies[i]),
+                  onPressed: state.streaming
+                      ? null
+                      : () => _sendQuickReply(_offTopicQuickReplies[i]),
+                ),
+            ],
+          ),
         ],
       ),
     );
