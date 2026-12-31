@@ -4,11 +4,14 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:health_journal/core/network/api_client.dart';
+import 'package:health_journal/core/network/api_exception.dart';
 import 'package:health_journal/core/storage/local_store.dart';
 import 'package:health_journal/core/storage/token_storage.dart';
 import 'package:health_journal/features/auth/data/auth_repository.dart';
 import 'package:health_journal/features/auth/domain/auth_models.dart';
+import 'package:health_journal/features/members/data/health_items_repository.dart';
 import 'package:health_journal/features/members/data/members_repository.dart';
+import 'package:health_journal/features/members/domain/health_item.dart';
 import 'package:health_journal/features/members/domain/member.dart';
 
 class InMemoryLocalStore implements LocalStore {
@@ -186,15 +189,33 @@ class FakeMembersRepository implements MembersRepository {
     required String name,
     String? relation,
     int? gender,
+    String? birthDate,
+    double? heightCm,
+    double? weightKg,
+    int? bloodType,
     bool? isManaged,
+    EmergencyContact? emergencyContact,
+    bool guardianConfirmed = false,
   }) async {
     createCalls.add({
       'name': name,
       'relation': relation,
       'gender': gender,
+      'birthDate': birthDate,
+      'heightCm': heightCm,
+      'weightKg': weightKg,
+      'bloodType': bloodType,
       'isManaged': isManaged,
+      'emergencyContact': emergencyContact,
+      'guardianConfirmed': guardianConfirmed,
     });
     if (createError != null) throw createError!;
+    if (Member.isUnder14(birthDate) && !guardianConfirmed) {
+      throw const ApiException(
+        code: 'GUARDIAN_CONFIRM_REQUIRED',
+        message: '未满 14 周岁儿童档案需先勾选监护人确认',
+      );
+    }
     final normalizedRelation = relation?.trim();
     final member = Member(
       id: '${_nextId++}',
@@ -203,7 +224,13 @@ class FakeMembersRepository implements MembersRepository {
           ? null
           : normalizedRelation,
       gender: gender ?? 0,
+      birthDate: birthDate,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      bloodType: bloodType,
       isManaged: isManaged ?? false,
+      isChild: Member.isUnder14(birthDate),
+      emergencyContact: emergencyContact,
     );
     members = [...members, member];
     return member;
@@ -212,32 +239,47 @@ class FakeMembersRepository implements MembersRepository {
   @override
   Future<Member> updateMember({
     required String id,
-    String? name,
+    required String name,
     String? relation,
-    int? gender,
-    bool? isManaged,
+    int gender = 0,
+    String? birthDate,
+    double? heightCm,
+    double? weightKg,
+    int? bloodType,
+    bool isManaged = false,
+    EmergencyContact? emergencyContact,
+    bool guardianConfirmed = false,
   }) async {
     updateCalls.add({
       'id': id,
       'name': name,
       'relation': relation,
       'gender': gender,
+      'birthDate': birthDate,
+      'heightCm': heightCm,
+      'weightKg': weightKg,
+      'bloodType': bloodType,
       'isManaged': isManaged,
+      'emergencyContact': emergencyContact,
+      'guardianConfirmed': guardianConfirmed,
     });
     if (updateError != null) throw updateError!;
     final index = members.indexWhere((member) => member.id == id);
-    final old = members[index];
     final normalizedRelation = relation?.trim();
     final updated = Member(
       id: id,
-      name: name ?? old.name,
-      relation: relation == null
-          ? old.relation
-          : ((normalizedRelation == null || normalizedRelation.isEmpty)
-              ? null
-              : normalizedRelation),
-      gender: gender ?? old.gender,
-      isManaged: isManaged ?? old.isManaged,
+      name: name,
+      relation: (normalizedRelation == null || normalizedRelation.isEmpty)
+          ? null
+          : normalizedRelation,
+      gender: gender,
+      birthDate: birthDate,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      bloodType: bloodType,
+      isManaged: isManaged,
+      isChild: Member.isUnder14(birthDate),
+      emergencyContact: emergencyContact,
     );
     members = [...members]..[index] = updated;
     return updated;
@@ -254,6 +296,114 @@ class FakeMembersRepository implements MembersRepository {
   Future<void> setCurrentMember(String memberId) async {
     setCurrentMemberCalls.add(memberId);
     if (setCurrentMemberError != null) throw setCurrentMemberError!;
+  }
+}
+
+class FakeHealthItemsRepository implements HealthItemsRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  final Map<String, List<HealthItem>> itemsByMember = {};
+  int fetchCalls = 0;
+  int _nextId = 500;
+
+  final List<Map<String, Object?>> createCalls = [];
+  final List<Map<String, Object?>> updateCalls = [];
+  final List<Map<String, String>> deleteCalls = [];
+
+  Object? fetchError;
+  Object? createError;
+  Object? updateError;
+  Object? deleteError;
+
+  void seed(String memberId, List<HealthItem> items) {
+    itemsByMember[memberId] = [...items];
+  }
+
+  @override
+  Future<List<HealthItem>> fetchHealthItems(String memberId) async {
+    fetchCalls++;
+    if (fetchError != null) throw fetchError!;
+    return [...(itemsByMember[memberId] ?? const <HealthItem>[])];
+  }
+
+  @override
+  Future<HealthItem> createHealthItem(
+    String memberId, {
+    required int type,
+    required String name,
+    Map<String, dynamic>? detail,
+    int status = 1,
+    String? notedAt,
+  }) async {
+    createCalls.add({
+      'memberId': memberId,
+      'type': type,
+      'name': name,
+      'detail': detail,
+      'status': status,
+      'notedAt': notedAt,
+    });
+    if (createError != null) throw createError!;
+    final item = HealthItem(
+      id: '${_nextId++}',
+      type: type,
+      name: name,
+      detail: detail == null ? null : Map<String, dynamic>.from(detail),
+      status: status,
+      notedAt: notedAt,
+    );
+    itemsByMember[memberId] = [...(itemsByMember[memberId] ?? const []), item];
+    return item;
+  }
+
+  @override
+  Future<HealthItem> updateHealthItem(
+    String memberId,
+    String itemId, {
+    required int type,
+    required String name,
+    Map<String, dynamic>? detail,
+    required int status,
+    String? notedAt,
+  }) async {
+    updateCalls.add({
+      'memberId': memberId,
+      'itemId': itemId,
+      'type': type,
+      'name': name,
+      'detail': detail,
+      'status': status,
+      'notedAt': notedAt,
+    });
+    if (updateError != null) throw updateError!;
+    final items = [...(itemsByMember[memberId] ?? const <HealthItem>[])];
+    final index = items.indexWhere((item) => item.id == itemId);
+    final updated = HealthItem(
+      id: itemId,
+      type: type,
+      name: name,
+      detail: detail == null ? null : Map<String, dynamic>.from(detail),
+      status: status,
+      notedAt: notedAt,
+    );
+    if (index >= 0) {
+      items[index] = updated;
+    } else {
+      items.add(updated);
+    }
+    itemsByMember[memberId] = items;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteHealthItem(String memberId, String itemId) async {
+    deleteCalls.add({'memberId': memberId, 'itemId': itemId});
+    if (deleteError != null) throw deleteError!;
+    itemsByMember[memberId] =
+        (itemsByMember[memberId] ?? const <HealthItem>[])
+            .where((item) => item.id != itemId)
+            .toList();
   }
 }
 

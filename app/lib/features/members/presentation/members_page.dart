@@ -166,6 +166,13 @@ class MembersPage extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
+                    key: Key('member_profile_${member.id}'),
+                    tooltip: '健康档案',
+                    icon: const Icon(Icons.folder_shared_outlined),
+                    onPressed: () =>
+                        context.push('/members/${member.id}/profile'),
+                  ),
+                  IconButton(
                     key: Key('member_edit_${member.id}'),
                     tooltip: '编辑',
                     icon: const Icon(Icons.edit_outlined),

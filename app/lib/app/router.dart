@@ -7,7 +7,9 @@ import '../features/auth/presentation/consent_page.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/home/presentation/splash_page.dart';
+import '../features/members/presentation/health_item_edit_page.dart';
 import '../features/members/presentation/member_edit_page.dart';
+import '../features/members/presentation/member_profile_page.dart';
 import '../features/members/presentation/members_page.dart';
 
 class _RouterNotifier extends ChangeNotifier {
@@ -42,6 +44,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/members/:id/edit',
         builder: (context, state) => MemberEditPage(
           memberId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
+        path: '/members/:id/profile',
+        builder: (context, state) => MemberProfilePage(
+          memberId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: '/members/:id/health-items/new',
+        builder: (context, state) => HealthItemEditPage(
+          memberId: state.pathParameters['id']!,
+          initialType: int.tryParse(state.uri.queryParameters['type'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/members/:id/health-items/:itemId/edit',
+        builder: (context, state) => HealthItemEditPage(
+          memberId: state.pathParameters['id']!,
+          itemId: state.pathParameters['itemId'],
         ),
       ),
     ],

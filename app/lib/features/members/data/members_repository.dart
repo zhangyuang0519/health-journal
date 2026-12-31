@@ -25,14 +25,26 @@ class MembersRepository {
     required String name,
     String? relation,
     int? gender,
+    String? birthDate,
+    double? heightCm,
+    double? weightKg,
+    int? bloodType,
     bool? isManaged,
+    EmergencyContact? emergencyContact,
+    bool guardianConfirmed = false,
   }) async {
     try {
       final payload = <String, dynamic>{
         'name': name,
         'relation': ?relation,
         'gender': ?gender,
+        'birthDate': ?birthDate,
+        'heightCm': ?heightCm,
+        'weightKg': ?weightKg,
+        'bloodType': ?bloodType,
         'isManaged': ?isManaged,
+        'emergencyContact': ?emergencyContact?.toJson(),
+        if (guardianConfirmed) 'guardianConfirmed': true,
       };
       final response = await apiClient.dio.post<Object?>(
         '/members',
@@ -44,19 +56,32 @@ class MembersRepository {
     }
   }
 
+  /// 编辑成员完整档案：显式发送全部字段（空值传 null 用于清空）。
   Future<Member> updateMember({
     required String id,
-    String? name,
+    required String name,
     String? relation,
-    int? gender,
-    bool? isManaged,
+    int gender = 0,
+    String? birthDate,
+    double? heightCm,
+    double? weightKg,
+    int? bloodType,
+    bool isManaged = false,
+    EmergencyContact? emergencyContact,
+    bool guardianConfirmed = false,
   }) async {
     try {
       final payload = <String, dynamic>{
-        'name': ?name,
-        'relation': ?relation,
-        'gender': ?gender,
-        'isManaged': ?isManaged,
+        'name': name,
+        'relation': relation ?? '',
+        'gender': gender,
+        'birthDate': birthDate,
+        'heightCm': heightCm,
+        'weightKg': weightKg,
+        'bloodType': bloodType,
+        'isManaged': isManaged,
+        'emergencyContact': emergencyContact?.toJson(),
+        if (guardianConfirmed) 'guardianConfirmed': true,
       };
       final response = await apiClient.dio.put<Object?>(
         '/members/$id',

@@ -1,6 +1,6 @@
 # 健康纪 · Flutter 客户端（app/）
 
-步骤 8-9：客户端骨架与成员模块 —— 登录/注册、首次两层同意、安全令牌存储、Dio 自动刷新令牌、路由与主题（含老人模式字号 ×1.4）、成员 CRUD 最简页面、顶部成员切换器、`currentMemberProvider`（本地 + 服务端同步）。
+步骤 8-10：客户端骨架与成员模块 —— 登录/注册、首次两层同意、安全令牌存储、Dio 自动刷新令牌、路由与主题（含老人模式字号 ×1.4）、成员完整档案表单（儿童监护人确认弹窗、紧急联系人、草稿自动保存）、顶部成员切换器、成员档案页与健康档案项（过敏/慢病/用药/手术/疫苗/家族史）增删改、`currentMemberProvider`（本地 + 服务端同步）。
 
 ## 环境
 
@@ -43,7 +43,7 @@ lib/
 │   └── current_member/       # currentMemberProvider（按账号隔离本地持久化）
 └── features/
     ├── auth/                 # 登录页、两层同意页、AuthController、AuthRepository、模型
-    ├── members/              # 成员模型、MembersRepository、MembersController、成员管理/新建编辑页、顶部成员切换器
+    ├── members/              # 成员完整档案与健康档案项：Repository/Controller、成员管理/编辑/档案页、健康档案项编辑页、顶部成员切换器
     └── home/                 # SplashPage、HomePage
 ```
 
@@ -63,4 +63,4 @@ lib/
 
 - 两层同意目前只写入本地存储，待后端实现 `POST /me/consents` 后同步写入 `user_consents` 表。
 - 首页为步骤 9 骨架，底部 3 Tab、AI 健康助手、健康记录在后续步骤实现。
-- 成员档案完整字段与健康档案项（过敏 / 慢病 / 用药 / 手术 / 疫苗）在步骤 10 完善。
+- 健康档案项参与 AI 上下文构建在步骤 11 接入；成员档案与健康档案项已完成（步骤 10）。

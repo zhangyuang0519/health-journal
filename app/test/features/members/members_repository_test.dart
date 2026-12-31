@@ -82,7 +82,12 @@ void main() {
           requests.add('${options.method} ${options.path}');
           if (options.method == 'PUT') {
             final request = jsonDecode(body!) as Map<String, dynamic>;
-            expect(request, {'name': '王阿姨', 'relation': '妈妈'});
+            expect(request['name'], '王阿姨');
+            expect(request['relation'], '妈妈');
+            expect(request['gender'], 0);
+            expect(request.containsKey('birthDate'), isTrue);
+            expect(request['birthDate'], isNull);
+            expect(request['emergencyContact'], isNull);
             return jsonResponse(200, {
               'code': 'OK',
               'data': {'id': '5', 'name': '王阿姨', 'relation': '妈妈'},

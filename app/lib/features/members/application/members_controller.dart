@@ -108,8 +108,30 @@ class MembersController extends StateNotifier<MembersState> {
     onCurrentMemberChanged?.call(member.id);
   }
 
-  Future<Member> create({required String name, String? relation}) async {
-    final member = await repository.createMember(name: name, relation: relation);
+  Future<Member> create({
+    required String name,
+    String? relation,
+    int? gender,
+    String? birthDate,
+    double? heightCm,
+    double? weightKg,
+    int? bloodType,
+    bool? isManaged,
+    EmergencyContact? emergencyContact,
+    bool guardianConfirmed = false,
+  }) async {
+    final member = await repository.createMember(
+      name: name,
+      relation: relation,
+      gender: gender,
+      birthDate: birthDate,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      bloodType: bloodType,
+      isManaged: isManaged,
+      emergencyContact: emergencyContact,
+      guardianConfirmed: guardianConfirmed,
+    );
     if (!mounted) return member;
     state = MembersState(
       loaded: true,
@@ -125,11 +147,27 @@ class MembersController extends StateNotifier<MembersState> {
     String id, {
     required String name,
     String? relation,
+    int gender = 0,
+    String? birthDate,
+    double? heightCm,
+    double? weightKg,
+    int? bloodType,
+    bool isManaged = false,
+    EmergencyContact? emergencyContact,
+    bool guardianConfirmed = false,
   }) async {
     final updated = await repository.updateMember(
       id: id,
       name: name,
       relation: relation,
+      gender: gender,
+      birthDate: birthDate,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      bloodType: bloodType,
+      isManaged: isManaged,
+      emergencyContact: emergencyContact,
+      guardianConfirmed: guardianConfirmed,
     );
     if (mounted) {
       state = MembersState(

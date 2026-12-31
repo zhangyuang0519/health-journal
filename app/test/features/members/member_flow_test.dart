@@ -99,6 +99,10 @@ void main() {
       find.byKey(const Key('member_name_field')),
       '小明明',
     );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('member_save_button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('member_save_button')));
     await tester.pumpAndSettle();
     expect(membersRepository.updateCalls.last['id'], '2');
@@ -117,6 +121,10 @@ void main() {
       find.byKey(const Key('member_relation_field')),
       '外公',
     );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('member_save_button')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('member_save_button')));
     await tester.pumpAndSettle();
     expect(membersRepository.createCalls.single['name'], '外公');
