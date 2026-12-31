@@ -112,7 +112,8 @@ node evals/run.mjs all       # 全部跑
 **与生产流水线对齐**：`prompts/system-health-assistant.md` 与 `server/src/modules/ai/prompt-templates.ts` 保持一致；
 `prompts/intent-classifier.md` 与 `server/src/modules/ai/safety/intent-prompt.ts` 保持一致；
 红旗检测直接读取 `server/config/safety/red-flags.json`，命中后按生产逻辑在 system prompt 追加 120 / 12356 强化提示；
-用户输入按生产逻辑用 `<user_input>` 分隔符包裹。改生产提示词时记得同步这里，反之亦然。
+用户输入按生产逻辑用 `<user_input>` 分隔符包裹；回答按生产 `output-guard.ts` 过滤（禁用词、剂量/频次/疗程→请遵医嘱）后再判定与打分；
+`LLM_EXTRA_BODY` 与生产一致（如 `{"reasoning_effort":"none"}` 关闭思考模式）。改生产提示词时记得同步这里，反之亦然。
 
 ## 审核记录
 
