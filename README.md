@@ -12,6 +12,7 @@
 | [docs/dev-workflow.md](docs/dev-workflow.md) | AI 辅助开发流程:28 个步骤、任务卡格式、评测方法 |
 | [docs/compliance/](docs/compliance/) | 合规材料初稿:隐私政策、用户协议、儿童规则、SDK 清单、备案材料 |
 | [docs/adr/](docs/adr/) | 决策记录(ADR) |
+| [docs/reviews/](docs/reviews/) | 人把关审阅记录（如步骤 7 数据库 Schema 逐表审阅） |
 | [AGENTS.md](AGENTS.md) | AI 编码助手协作约定 |
 
 ## 技术栈
