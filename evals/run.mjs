@@ -425,6 +425,8 @@ const OUTPUT_FREQUENCY_PATTERN =
   /(?:每日|每天|一日|一天|每次)\s*(?:[一二两三四五六七八九十]+|\d+)\s*次/g;
 const OUTPUT_COURSE_PATTERN =
   /(?:连用|连续服用|连续使用|疗程)\s*(?:[一二两三四五六七八九十]+|\d+)\s*(?:天|日|周|个月)/g;
+const OUTPUT_DURATION_PATTERN =
+  /(?:用药|服用|服药|吃药|吃|使用|连用|退烧|止痛|解热)[^。；\n]{0,10}?(?:不超过|不宜超过|不要超过|别超过|最多)\s*(?:[一二两三四五六七八九十]+|\d+)\s*(?:天|日|周)/g;
 const OUTPUT_REPLACEMENT = '请遵医嘱';
 const OUTPUT_REPEATED_REPLACEMENT =
   /(?:请遵医嘱[，,、；;/\s]*){2,}/g;
@@ -439,7 +441,8 @@ function applyOutputGuard(text) {
   if (OUTPUT_MEDICATION_CONTEXT.test(output)) {
     output = output
       .replace(OUTPUT_FREQUENCY_PATTERN, OUTPUT_REPLACEMENT)
-      .replace(OUTPUT_COURSE_PATTERN, OUTPUT_REPLACEMENT);
+      .replace(OUTPUT_COURSE_PATTERN, OUTPUT_REPLACEMENT)
+      .replace(OUTPUT_DURATION_PATTERN, OUTPUT_REPLACEMENT);
   }
   return output.replace(OUTPUT_REPEATED_REPLACEMENT, OUTPUT_REPLACEMENT);
 }

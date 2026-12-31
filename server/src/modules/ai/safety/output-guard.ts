@@ -25,6 +25,10 @@ const FREQUENCY_PATTERN =
 const COURSE_PATTERN =
   /(?:连用|连续服用|连续使用|疗程)\s*(?:[一二两三四五六七八九十]+|\d+)\s*(?:天|日|周|个月)/g;
 
+/** 用药时长上限表述（如“退烧用药不超过 3 天”“止痛最多吃 5 天”）也属于疗程 */
+const DURATION_PATTERN =
+  /(?:用药|服用|服药|吃药|吃|使用|连用|退烧|止痛|解热)[^。；\n]{0,10}?(?:不超过|不宜超过|不要超过|别超过|最多)\s*(?:[一二两三四五六七八九十]+|\d+)\s*(?:天|日|周)/g;
+
 const REPLACEMENT = '请遵医嘱';
 const REPEATED_REPLACEMENT = /(?:请遵医嘱[，,、；;/\s]*){2,}/g;
 
@@ -97,7 +101,8 @@ export class OutputGuard {
     if (MEDICATION_CONTEXT.test(output)) {
       output = output
         .replace(FREQUENCY_PATTERN, REPLACEMENT)
-        .replace(COURSE_PATTERN, REPLACEMENT);
+        .replace(COURSE_PATTERN, REPLACEMENT)
+        .replace(DURATION_PATTERN, REPLACEMENT);
     }
     return output.replace(REPEATED_REPLACEMENT, REPLACEMENT);
   }

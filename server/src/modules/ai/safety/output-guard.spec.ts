@@ -37,6 +37,17 @@ describe('OutputGuard', () => {
     expect(pieces).toContain('请遵医嘱');
   });
 
+  it('用药时长上限表述（疗程）替换为“请遵医嘱”，不误伤症状持续时间', () => {
+    const output = guard.filter(
+      '一般建议退烧用药不超过 3 天、止痛不超过 5 天，症状不缓解应就医；如果高热超过 3 天请及时就诊。',
+    );
+    expect(output).not.toContain('不超过 3 天');
+    expect(output).not.toContain('不超过 5 天');
+    expect(output).toContain('请遵医嘱');
+    // 症状持续时间描述不属于用药疗程，保留
+    expect(output).toContain('高热超过 3 天');
+  });
+
   it('不误伤检查单位与健康数值：mmHg、mmol/L、g/L、mg/dL、℃、次/分', () => {
     const input =
       '血压 130/85 mmHg，血糖 8.2 mmol/L（100 mg/dL），血红蛋白 120 g/L，体温 38.5℃，心率 76 次/分。建议多喝温水，每天测量血压 2 次。';
