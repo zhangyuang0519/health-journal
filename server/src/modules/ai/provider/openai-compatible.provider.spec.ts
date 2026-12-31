@@ -3,6 +3,7 @@ import type { ConfigService } from '@nestjs/config';
 import {
   LlmUpstreamError,
   OpenAICompatibleProvider,
+  parseExtraBody,
 } from './openai-compatible.provider.js';
 import type { LlmStreamChunk } from './llm-provider.interface.js';
 
@@ -210,5 +211,42 @@ describe('OpenAICompatibleProvider', () => {
     await expect(
       collect(provider.chatStream([{ role: 'user', content: 'hi' }])),
     ).rejects.toMatchObject({ reason: 'request_failed' });
+  });
+
+  it('LLM_EXTRA_BODY 合并进请求体（如关闭思考），但核心字段不可被覆盖', async () => {
+    const fetchMock = vi.fn(async () =>
+      sseResponse([
+        'data: {"choices":[{"delta":{"content":"ok"}}]}\n\n',
+        'data: [DONE]\n\n',
+      ]),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAICompatibleProvider(
+      makeConfig({
+        ...CONFIGURED,
+        LLM_EXTRA_BODY:
+          '{"reasoning_effort":"none","max_tokens":999999,"model":"hacked"}',
+      }),
+    );
+
+    await collect(provider.chatStream([{ role: 'user', content: 'hi' }]));
+
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
+        .body as string,
+    ) as Record<string, unknown>;
+    expect(body).toMatchObject({
+      reasoning_effort: 'none',
+      model: 'qwen-plus-test',
+      max_tokens: 800,
+      stream: true,
+    });
+
+    expect(parseExtraBody(undefined)).toEqual({});
+    expect(parseExtraBody('not json')).toEqual({});
+    expect(parseExtraBody('[1,2]')).toEqual({});
+    expect(parseExtraBody('{"enable_thinking":false}')).toEqual({
+      enable_thinking: false,
+    });
   });
 });

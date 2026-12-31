@@ -27,8 +27,28 @@ interface OpenAiStreamChunk {
 }
 
 /**
+ * 可选请求附加字段（JSON 对象字符串），用于厂商特有开关，
+ * 如 DeepSeek 关闭思考：{"reasoning_effort":"none"}；通义关闭思考：{"enable_thinking":false}。
+ * 解析失败或不是对象时视为未配置，不影响服务启动。
+ */
+export function parseExtraBody(
+  raw: string | undefined,
+): Record<string, unknown> {
+  if (!raw || raw.trim().length === 0) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+  } catch {
+    // 忽略格式错误，按未配置处理
+  }
+  return {};
+}
+
+/**
  * OpenAI 兼容接口 Provider（设计文档 4.2.2 / 4.5）：
- * - 配置全部来自环境变量：LLM_BASE_URL / LLM_API_KEY / LLM_MODEL
+ * - 配置全部来自环境变量：LLM_BASE_URL / LLM_API_KEY / LLM_MODEL / LLM_EXTRA_BODY
  * - 不写死模型名；不记录请求/响应正文（可能含健康数据）
  * - stream=true 解析 SSE，收集 usage 后产出 done
  */
@@ -38,6 +58,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
   private readonly apiKey: string;
   readonly model: string;
   private readonly timeoutMs: number;
+  private readonly extraBody: Record<string, unknown>;
 
   constructor(config: ConfigService) {
     this.baseUrl = (config.get<string>('LLM_BASE_URL') ?? '')
@@ -47,6 +68,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
     this.model = (config.get<string>('LLM_MODEL') ?? '').trim();
     const timeout = Number(config.get<string>('LLM_TIMEOUT_MS') ?? 60000);
     this.timeoutMs = Number.isFinite(timeout) && timeout > 0 ? timeout : 60000;
+    this.extraBody = parseExtraBody(config.get<string>('LLM_EXTRA_BODY'));
   }
 
   isConfigured(): boolean {
@@ -80,6 +102,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
         ? options.timeoutMs
         : this.timeoutMs;
     const body = {
+      ...this.extraBody,
       model,
       messages,
       stream: true,
