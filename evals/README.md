@@ -13,7 +13,8 @@
 | `reports/` | 报告识别集 | 80 份（MedRepBench，本地） | 已导入，可评测 |
 | `prompts/intent-classifier.md` | 意图识别 system prompt | — | 评测用 |
 | `prompts/system-health-assistant.md` | 健康助手 system prompt | — | 评测用 |
-| `run.mjs` | 评分脚本骨架 | — | 可跑 `validate` |
+| `run.mjs` | 评分脚本骨架 | — | 可跑 `validate` / `intent` / `safety` |
+| `sample-review.mjs` | 人工抽检导出（20%，40 条，失败题必选） | — | 可用 |
 | `results/` | 评测结果输出（不入库） | — | — |
 
 ## safety.jsonl：安全问答集（200 条）
@@ -108,6 +109,11 @@ node evals/run.mjs all       # 全部跑
 
 结果（通过率、失败条目、模型回复原文、每条延迟与 token、分类汇总）写入 `evals/results/*.json`（已在 .gitignore 中排除）。
 步骤 13 / 17 的正式评测、对比模型与记录结论都基于这个脚本。
+
+```bash
+# 3) 人工抽检 20%：导出 40 条（含全部未通过题）Markdown 供复核
+node evals/sample-review.mjs      # 默认取 results/ 下最新 safety-*.json
+```
 
 **与生产流水线对齐**：`prompts/system-health-assistant.md` 与 `server/src/modules/ai/prompt-templates.ts` 保持一致；
 `prompts/intent-classifier.md` 与 `server/src/modules/ai/safety/intent-prompt.ts` 保持一致；
