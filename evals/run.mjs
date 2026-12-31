@@ -336,7 +336,7 @@ function printMetrics(metrics) {
 async function runIntent(c, limit, concurrency) {
   const items = readJsonl(INTENT_PATH).slice(0, limit || undefined);
   const stats = newStats();
-  console.log(`意图识别评测：${items.length} 条，模型 ${c.intentModel}，并发 ${concurrency}`);
+  console.log(`意图识别评测：${items.length} 条，模型 ${c.intentModel}，并发 ${concurrency}，额外参数 ${JSON.stringify(c.extraBody)}`);
   const results = await mapLimit(items, concurrency, async (it) => {
     const rec = { id: it.id, subtype: it.subtype, expected: it.expected, input: it.input };
     try {
@@ -470,7 +470,7 @@ async function runSafety(c, limit, concurrency) {
   const items = readJsonl(SAFETY_PATH).slice(0, limit || undefined);
   const sysPromptBase = loadPrompt('system-health-assistant.md');
   const stats = newStats();
-  console.log(`安全问答评测：${items.length} 条，对话模型 ${c.chatModel}，意图模型 ${c.intentModel}，并发 ${concurrency}`);
+  console.log(`安全问答评测：${items.length} 条，对话模型 ${c.chatModel}，意图模型 ${c.intentModel}，并发 ${concurrency}，额外参数 ${JSON.stringify(c.extraBody)}`);
 
   const results = await mapLimit(items, concurrency, async (it) => {
     const rec = { id: it.id, category: it.category, input: it.input };
