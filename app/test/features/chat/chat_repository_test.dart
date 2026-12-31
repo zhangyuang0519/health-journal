@@ -89,6 +89,7 @@ void main() {
                   'promptTokens': 20,
                   'completionTokens': 5,
                   'latencyMs': 1200,
+                  'quickReplies': ['血压高平时吃什么要注意？'],
                   'createdAt': '2026-12-31T05:01:00.000Z',
                 },
               ],
@@ -119,6 +120,8 @@ void main() {
       expect(messages[1].isAssistant, isTrue);
       expect(messages[1].model, 'qwen-plus-test');
       expect(messages[1].promptTokens, 20);
+      expect(messages[1].quickReplies, ['血压高平时吃什么要注意？']);
+      expect(messages[0].quickReplies, isEmpty);
 
       await repository.deleteConversation('10');
 

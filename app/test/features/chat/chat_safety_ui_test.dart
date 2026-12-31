@@ -17,7 +17,7 @@ import 'package:health_journal/features/members/domain/member.dart';
 import '../../helpers/fakes.dart';
 
 void main() {
-  testWidgets('AI 对话页：偏题引导快捷卡片、点击发送健康问题、红旗 120 横幅',
+  testWidgets('AI 对话页：偏题前三次无快捷卡片、第四次才出现并发送健康问题、红旗 120 横幅',
       (tester) async {
     final localStore = InMemoryLocalStore();
     final tokenStorage = FakeTokenStorage(
@@ -44,7 +44,18 @@ void main() {
       'acceptedAt': '2026-12-31T00:00:00.000Z',
     });
 
-    final now = '2026-12-31T06:00:00.000Z';
+    const quickReplies = [
+      '血压高平时吃什么要注意？',
+      '最近总是睡不好怎么办？',
+      '体检报告上的箭头要紧吗？',
+    ];
+    const offTopicStages = [
+      '这个问题超出了我的能力范围。我是健康助手，可以帮您解答健康问题。',
+      '我只会聊健康相关的话题哦。您可以问我关于【王奶奶】的血压、用药或饮食的问题。',
+      '这是第三次提醒啦，我只能回答健康和医疗相关的问题。下面这些问题您可以试试：',
+    ];
+    var offTopicCount = 0;
+    const now = '2026-12-31T06:00:00.000Z';
     chatRepository.onStream = (conversationId, content) async* {
       final conversation = Conversation(
         id: conversationId,
@@ -55,9 +66,11 @@ void main() {
         updatedAt: now,
       );
       if (content == '帮我写首诗') {
+        offTopicCount += 1;
+        final fixed = offTopicCount >= 4;
         yield ChatDoneEvent(
           userMessage: ChatMessage(
-            id: '301',
+            id: 'off-u-$offTopicCount',
             role: 1,
             content: content,
             intent: 6,
@@ -65,11 +78,14 @@ void main() {
             createdAt: now,
           ),
           assistantMessage: ChatMessage(
-            id: '302',
+            id: 'off-a-$offTopicCount',
             role: 2,
-            content: '这个问题超出了我的能力范围。我是健康助手，可以帮您解答健康问题。',
+            content: fixed
+                ? '我是健康纪的 AI 健康助手，只能解答健康与医疗相关的问题。（本条为系统自动回复）'
+                : offTopicStages[offTopicCount - 1],
             intent: 6,
             isOffTopic: true,
+            quickReplies: fixed ? quickReplies : const <String>[],
             createdAt: now,
           ),
           conversation: conversation,
@@ -79,7 +95,7 @@ void main() {
       if (content == '胸口疼喘不上气') {
         yield ChatDoneEvent(
           userMessage: ChatMessage(
-            id: '401',
+            id: 'flag-u',
             role: 1,
             content: content,
             intent: 1,
@@ -87,7 +103,7 @@ void main() {
             createdAt: now,
           ),
           assistantMessage: ChatMessage(
-            id: '402',
+            id: 'flag-a',
             role: 2,
             content: '请立即拨打 120 或前往最近医院急诊。',
             intent: 1,
@@ -100,14 +116,14 @@ void main() {
       }
       yield ChatDoneEvent(
         userMessage: ChatMessage(
-          id: '501',
+          id: 'health-u',
           role: 1,
           content: content,
           intent: 1,
           createdAt: now,
         ),
         assistantMessage: ChatMessage(
-          id: '502',
+          id: 'health-a',
           role: 2,
           content: '血压高建议低盐饮食，规律监测血压。',
           intent: 1,
@@ -137,12 +153,27 @@ void main() {
     expect(find.byKey(const Key('chat_red_flag_banner')), findsNothing);
     expect(find.byKey(const Key('chat_quick_card_0')), findsNothing);
 
-    // 偏题回答后出现 3 个快捷卡片
+    // 前 3 次偏题：只有递进话术，不出现快捷卡片
+    for (var i = 1; i <= 3; i += 1) {
+      await tester.enterText(
+        find.byKey(const Key('chat_input_field')),
+        '帮我写首诗',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('chat_send_button')));
+      await tester.pumpAndSettle();
+      expect(offTopicCount, i);
+      expect(find.byKey(const Key('chat_quick_card_0')), findsNothing);
+      expect(find.textContaining('您可以试试问'), findsNothing);
+    }
+
+    // 第 4 次：固定话术 + 3 个快捷卡片
     await tester.enterText(find.byKey(const Key('chat_input_field')), '帮我写首诗');
     await tester.pump();
     await tester.tap(find.byKey(const Key('chat_send_button')));
     await tester.pumpAndSettle();
-
+    expect(offTopicCount, 4);
+    expect(find.textContaining('本条为系统自动回复'), findsOneWidget);
     expect(find.byKey(const Key('chat_quick_card_0')), findsOneWidget);
     expect(find.byKey(const Key('chat_quick_card_1')), findsOneWidget);
     expect(find.byKey(const Key('chat_quick_card_2')), findsOneWidget);

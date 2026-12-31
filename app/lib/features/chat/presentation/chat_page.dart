@@ -11,16 +11,9 @@ import '../application/chat_controller.dart';
 import '../domain/chat_message.dart';
 import '../domain/conversation.dart';
 
-/// 偏题引导时展示的健康问题快捷卡片（与后端 topic-replies.json 的 quickReplies 保持一致）
-const List<String> _offTopicQuickReplies = [
-  '血压高平时吃什么要注意？',
-  '最近总是睡不好怎么办？',
-  '体检报告上的箭头要紧吗？',
-];
-
 /// AI 健康问答页：
 /// 顶部当前成员横幅 + 成员切换；会话历史；SSE 流式渲染；草稿自动保存；
-/// 红旗命中顶部 120 横幅；偏题引导快捷卡片；
+/// 红旗命中顶部 120 横幅；偏题第 4 次起的健康问题快捷卡片；
 /// 每条 AI 回答带「AI 生成，仅供参考」标识与固定免责声明。
 class ChatPage extends ConsumerWidget {
   const ChatPage({super.key});
@@ -394,10 +387,11 @@ class _ChatViewState extends ConsumerState<_ChatView> {
   bool _showQuickReplies(ChatState state) {
     if (state.streaming || state.messages.isEmpty) return false;
     final last = state.messages.last;
-    return last.isAssistant && last.isOffTopic;
+    return last.isAssistant && last.quickReplies.isNotEmpty;
   }
 
   Widget _buildQuickReplies(ThemeData theme, ChatState state) {
+    final quickReplies = state.messages.last.quickReplies;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       child: Column(
@@ -411,13 +405,13 @@ class _ChatViewState extends ConsumerState<_ChatView> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (var i = 0; i < _offTopicQuickReplies.length; i += 1)
+              for (var i = 0; i < quickReplies.length; i += 1)
                 ActionChip(
                   key: Key('chat_quick_card_$i'),
-                  label: Text(_offTopicQuickReplies[i]),
+                  label: Text(quickReplies[i]),
                   onPressed: state.streaming
                       ? null
-                      : () => _sendQuickReply(_offTopicQuickReplies[i]),
+                      : () => _sendQuickReply(quickReplies[i]),
                 ),
             ],
           ),

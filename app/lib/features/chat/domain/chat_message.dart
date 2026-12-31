@@ -12,6 +12,7 @@ class ChatMessage {
     this.completionTokens,
     this.latencyMs,
     this.redFlagHit = false,
+    this.quickReplies = const <String>[],
   });
 
   final String id;
@@ -25,6 +26,9 @@ class ChatMessage {
   final int? completionTokens;
   final int? latencyMs;
   final bool redFlagHit;
+
+  /// 偏题固定话术（当日第 4 次起）附带的健康问题快捷卡片
+  final List<String> quickReplies;
 
   bool get isUser => role == 1;
   bool get isAssistant => role == 2;
@@ -41,5 +45,10 @@ class ChatMessage {
         completionTokens: (json['completionTokens'] as num?)?.toInt(),
         latencyMs: (json['latencyMs'] as num?)?.toInt(),
         redFlagHit: json['redFlagHit'] == true,
+        quickReplies:
+            (json['quickReplies'] as List<dynamic>?)
+                    ?.whereType<String>()
+                    .toList(growable: false) ??
+                const <String>[],
       );
 }
