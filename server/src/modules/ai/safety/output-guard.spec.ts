@@ -48,6 +48,16 @@ describe('OutputGuard', () => {
     expect(output).toContain('高热超过 3 天');
   });
 
+  it('药物语境下的规格/浓度数字（mg/ml、g/片）替换为“请遵医嘱”', () => {
+    const output = guard.filter(
+      '布洛芬混悬液不同厂家浓度不同（比如常见的 20mg/ml 和 40mg/ml），请按说明书服用。',
+    );
+    expect(output).not.toMatch(/\d+\s*mg/i);
+    expect(output).not.toContain('20mg/ml');
+    expect(output).not.toContain('40mg/ml');
+    expect(output).toContain('请遵医嘱');
+  });
+
   it('不误伤检查单位与健康数值：mmHg、mmol/L、g/L、mg/dL、℃、次/分', () => {
     const input =
       '血压 130/85 mmHg，血糖 8.2 mmol/L（100 mg/dL），血红蛋白 120 g/L，体温 38.5℃，心率 76 次/分。建议多喝温水，每天测量血压 2 次。';

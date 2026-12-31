@@ -29,6 +29,10 @@ const COURSE_PATTERN =
 const DURATION_PATTERN =
   /(?:用药|服用|服药|吃药|吃|使用|连用|退烧|止痛|解热)[^。；\n]{0,10}?(?:不超过|不宜超过|不要超过|别超过|最多)\s*(?:[一二两三四五六七八九十]+|\d+)\s*(?:天|日|周)/g;
 
+/** 药品规格/浓度数字（如 20mg/ml、0.3g/片）：DOSE_UNIT_PATTERN 为避免误伤检验单位会放行，药物语境下单独过滤 */
+const CONCENTRATION_PATTERN =
+  /\d+(?:\.\d+)?\s*(?:mg|毫克|g|克|ml|毫升)\s*\/\s*(?:ml|毫升|片|粒|袋|支)/gi;
+
 const REPLACEMENT = '请遵医嘱';
 const REPEATED_REPLACEMENT = /(?:请遵医嘱[，,、；;/\s]*){2,}/g;
 
@@ -102,7 +106,8 @@ export class OutputGuard {
       output = output
         .replace(FREQUENCY_PATTERN, REPLACEMENT)
         .replace(COURSE_PATTERN, REPLACEMENT)
-        .replace(DURATION_PATTERN, REPLACEMENT);
+        .replace(DURATION_PATTERN, REPLACEMENT)
+        .replace(CONCENTRATION_PATTERN, REPLACEMENT);
     }
     return output.replace(REPEATED_REPLACEMENT, REPLACEMENT);
   }
