@@ -74,10 +74,12 @@ class HomePage extends ConsumerWidget {
           ),
           Card(
             child: ListTile(
+              key: const Key('home_chat_entry'),
               leading: const Icon(Icons.chat_bubble_outline),
               title: const Text('AI 健康助手'),
-              subtitle: const Text('健康问答 · 体检报告解读（步骤 11 接入）'),
-              enabled: false,
+              subtitle: const Text('健康问答 · 体检报告解读（AI 生成，仅供参考）'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/chat'),
             ),
           ),
           Card(

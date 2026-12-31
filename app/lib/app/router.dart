@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/consent_page.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/chat/presentation/chat_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/home/presentation/splash_page.dart';
 import '../features/members/presentation/health_item_edit_page.dart';
@@ -35,6 +36,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/consent',
         builder: (context, state) => const ConsentPage(),
       ),
+      GoRoute(path: '/chat', builder: (context, state) => const ChatPage()),
       GoRoute(path: '/members', builder: (context, state) => const MembersPage()),
       GoRoute(
         path: '/members/new',

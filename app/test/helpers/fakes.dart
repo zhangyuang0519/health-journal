@@ -9,6 +9,10 @@ import 'package:health_journal/core/storage/local_store.dart';
 import 'package:health_journal/core/storage/token_storage.dart';
 import 'package:health_journal/features/auth/data/auth_repository.dart';
 import 'package:health_journal/features/auth/domain/auth_models.dart';
+import 'package:health_journal/features/chat/data/chat_repository.dart';
+import 'package:health_journal/features/chat/domain/chat_message.dart';
+import 'package:health_journal/features/chat/domain/chat_stream_event.dart';
+import 'package:health_journal/features/chat/domain/conversation.dart';
 import 'package:health_journal/features/members/data/health_items_repository.dart';
 import 'package:health_journal/features/members/data/members_repository.dart';
 import 'package:health_journal/features/members/domain/health_item.dart';
@@ -404,6 +408,108 @@ class FakeHealthItemsRepository implements HealthItemsRepository {
         (itemsByMember[memberId] ?? const <HealthItem>[])
             .where((item) => item.id != itemId)
             .toList();
+  }
+}
+
+class FakeChatRepository implements ChatRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  List<Conversation> conversations = [];
+  final Map<String, List<ChatMessage>> messagesByConversation = {};
+  int _nextConversationId = 900;
+  int _nextMessageId = 9000;
+
+  int fetchConversationsCalls = 0;
+  final List<String> fetchMessagesCalls = [];
+  final List<String> createdConversationMembers = [];
+  final List<String> deletedConversationIds = [];
+  final List<Map<String, String>> streamCalls = [];
+
+  Object? fetchConversationsError;
+  Object? createConversationError;
+  Object? deleteConversationError;
+  Object? fetchMessagesError;
+
+  Stream<ChatStreamEvent> Function(String conversationId, String content)?
+      onStream;
+
+  void seedConversation(Conversation conversation,
+      [List<ChatMessage> messages = const []]) {
+    conversations = [...conversations, conversation];
+    messagesByConversation[conversation.id] = [...messages];
+  }
+
+  @override
+  Future<List<Conversation>> fetchConversations(String memberId) async {
+    fetchConversationsCalls++;
+    if (fetchConversationsError != null) throw fetchConversationsError!;
+    return conversations
+        .where((conversation) => conversation.memberId == memberId)
+        .toList();
+  }
+
+  @override
+  Future<Conversation> createConversation(
+    String memberId, {
+    String? title,
+  }) async {
+    if (createConversationError != null) throw createConversationError!;
+    createdConversationMembers.add(memberId);
+    final now = DateTime.now().toUtc().toIso8601String();
+    final conversation = Conversation(
+      id: '${_nextConversationId++}',
+      memberId: memberId,
+      title: title,
+      createdAt: now,
+      updatedAt: now,
+    );
+    conversations = [conversation, ...conversations];
+    messagesByConversation[conversation.id] = [];
+    return conversation;
+  }
+
+  @override
+  Future<void> deleteConversation(String conversationId) async {
+    if (deleteConversationError != null) throw deleteConversationError!;
+    deletedConversationIds.add(conversationId);
+    conversations =
+        conversations.where((c) => c.id != conversationId).toList();
+    messagesByConversation.remove(conversationId);
+  }
+
+  @override
+  Future<List<ChatMessage>> fetchMessages(String conversationId) async {
+    fetchMessagesCalls.add(conversationId);
+    if (fetchMessagesError != null) throw fetchMessagesError!;
+    return [...(messagesByConversation[conversationId] ?? const [])];
+  }
+
+  @override
+  Stream<ChatStreamEvent> streamMessage(
+    String conversationId,
+    String content,
+  ) {
+    streamCalls.add({
+      'conversationId': conversationId,
+      'content': content,
+    });
+    final handler = onStream;
+    if (handler != null) return handler(conversationId, content);
+    return const Stream.empty();
+  }
+
+  ChatMessage makeMessage({
+    required int role,
+    required String content,
+    String? id,
+  }) {
+    return ChatMessage(
+      id: id ?? '${_nextMessageId++}',
+      role: role,
+      content: content,
+      createdAt: '2026-12-31T05:00:00.000Z',
+    );
   }
 }
 
