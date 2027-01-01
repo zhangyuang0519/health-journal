@@ -18,8 +18,11 @@ import 'package:health_journal/features/members/data/members_repository.dart';
 import 'package:health_journal/features/members/domain/health_item.dart';
 import 'package:health_journal/features/members/domain/member.dart';
 import 'package:health_journal/features/records/data/metrics_repository.dart';
+import 'package:health_journal/features/records/data/ocr_media_picker.dart';
+import 'package:health_journal/features/records/data/ocr_repository.dart';
 import 'package:health_journal/features/records/data/records_repository.dart';
 import 'package:health_journal/features/records/domain/metric.dart';
+import 'package:health_journal/features/records/domain/ocr_task.dart';
 import 'package:health_journal/features/records/domain/record.dart';
 
 class InMemoryLocalStore implements LocalStore {
@@ -648,6 +651,7 @@ class FakeRecordsRepository implements RecordsRepository {
     String? doctor,
     String? diagnosis,
     String? notes,
+    int? source,
     Map<String, dynamic>? extra,
     List<Map<String, dynamic>>? items,
   }) async {
@@ -661,6 +665,7 @@ class FakeRecordsRepository implements RecordsRepository {
       'doctor': doctor,
       'diagnosis': diagnosis,
       'notes': notes,
+      'source': source,
       'extra': extra,
       'items': items,
     });
@@ -680,6 +685,7 @@ class FakeRecordsRepository implements RecordsRepository {
       doctor: doctor,
       diagnosis: diagnosis,
       notes: notes,
+      source: source ?? 2,
       extra: extra == null ? null : Map<String, dynamic>.from(extra),
       items: recordItems,
     );
@@ -883,5 +889,145 @@ class FakeMetricsRepository implements MetricsRepository {
       if (metric.code == code) return metric;
     }
     return null;
+  }
+}
+
+class FakeOcrRepository implements OcrRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  UploadTicket ticket = const UploadTicket(
+    ossKey: 'uploads/1/1/file.pdf',
+    uploadUrl: 'http://upload.local/put',
+    method: 'PUT',
+    mime: 'application/pdf',
+    expiresInSeconds: 900,
+    maxSizeBytes: 10 * 1024 * 1024,
+  );
+  UploadedFile uploadedFile = const UploadedFile(
+    id: '55',
+    ossKey: 'uploads/1/1/file.pdf',
+    mime: 'application/pdf',
+    sizeBytes: 10,
+    sha256: 'abc',
+  );
+  OcrTask taskToCreate = const OcrTask(
+    id: '88',
+    memberId: '1',
+    recordType: 1,
+    status: OcrStatuses.pending,
+  );
+  OcrTask? fetchTaskResult;
+  List<OcrTask> fetchTaskResults = [];
+
+  Object? ticketError;
+  Object? uploadError;
+  Object? completeError;
+  Object? createTaskError;
+  Object? fetchError;
+
+  final List<Map<String, Object?>> ticketCalls = [];
+  final List<Map<String, Object?>> uploadCalls = [];
+  final List<Map<String, Object?>> completeCalls = [];
+  final List<Map<String, Object?>> createTaskCalls = [];
+  final List<String> fetchTaskCalls = [];
+  int _fetchCount = 0;
+
+  @override
+  Future<UploadTicket> requestUploadTicket(
+    String memberId, {
+    required String fileName,
+    String? mime,
+    required int sizeBytes,
+  }) async {
+    ticketCalls.add({
+      'memberId': memberId,
+      'fileName': fileName,
+      'mime': mime,
+      'sizeBytes': sizeBytes,
+    });
+    if (ticketError != null) throw ticketError!;
+    return ticket;
+  }
+
+  @override
+  Future<void> uploadToPresignedUrl(
+    String uploadUrl,
+    Uint8List bytes, {
+    required String mime,
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    uploadCalls.add({
+      'uploadUrl': uploadUrl,
+      'bytes': bytes.length,
+      'mime': mime,
+    });
+    onProgress?.call(bytes.length, bytes.length);
+    if (uploadError != null) throw uploadError!;
+  }
+
+  @override
+  Future<UploadedFile> completeUpload(String memberId, String ossKey) async {
+    completeCalls.add({'memberId': memberId, 'ossKey': ossKey});
+    if (completeError != null) throw completeError!;
+    return uploadedFile;
+  }
+
+  @override
+  Future<OcrTask> createTask({
+    required String memberId,
+    required List<String> fileIds,
+    required int recordType,
+  }) async {
+    createTaskCalls.add({
+      'memberId': memberId,
+      'fileIds': fileIds,
+      'recordType': recordType,
+    });
+    if (createTaskError != null) throw createTaskError!;
+    return taskToCreate;
+  }
+
+  @override
+  Future<OcrTask> fetchTask(String taskId) async {
+    fetchTaskCalls.add(taskId);
+    if (fetchError != null) throw fetchError!;
+    if (fetchTaskResults.isNotEmpty) {
+      final index = _fetchCount < fetchTaskResults.length
+          ? _fetchCount
+          : fetchTaskResults.length - 1;
+      _fetchCount++;
+      return fetchTaskResults[index];
+    }
+    return fetchTaskResult ??
+        const OcrTask(
+          id: '88',
+          memberId: '1',
+          recordType: 1,
+          status: OcrStatuses.success,
+          result: OcrTaskResult(recordType: 1),
+        );
+  }
+}
+
+class FakeOcrMediaPicker implements OcrMediaPicker {
+  PickedOcrFile? imageResult;
+  PickedOcrFile? documentResult;
+  final List<bool> pickImageCalls = [];
+  int pickDocumentCalls = 0;
+  Object? error;
+
+  @override
+  Future<PickedOcrFile?> pickImage({required bool fromCamera}) async {
+    pickImageCalls.add(fromCamera);
+    if (error != null) throw error!;
+    return imageResult;
+  }
+
+  @override
+  Future<PickedOcrFile?> pickDocument() async {
+    pickDocumentCalls++;
+    if (error != null) throw error!;
+    return documentResult;
   }
 }

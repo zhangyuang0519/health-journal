@@ -107,6 +107,37 @@ void main() {
       expect(created.id, '9');
     });
 
+    test('createRecord 传 source 时提交识别来源', () async {
+      final client = createTestApiClient(
+        tokenStorage: FakeTokenStorage(),
+        onSessionExpired: () async {},
+        handler: (options, body) {
+          expect(options.method, 'POST');
+          expect(options.path, '/records');
+          final request = jsonDecode(body!) as Map<String, dynamic>;
+          expect(request['source'], 1);
+          expect(request['type'], 1);
+          return jsonResponse(201, {
+            'code': 'OK',
+            'data': recordJson(overrides: {'source': 1}),
+          });
+        },
+      );
+      final repository = RecordsRepository(apiClient: client);
+
+      final created = await repository.createRecord(
+        memberId: '1',
+        type: 1,
+        occurredAt: '2026-06-01',
+        source: 1,
+        items: [
+          {'name': '血红蛋白', 'valueNum': 100},
+        ],
+      );
+
+      expect(created.source, 1);
+    });
+
     test('updateRecord 透传更新字段与显式 null 清空', () async {
       final client = createTestApiClient(
         tokenStorage: FakeTokenStorage(),

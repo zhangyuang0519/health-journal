@@ -106,9 +106,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('records_add_button')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('record_add_type_4')));
+    final dailyOption = find.byKey(const Key('record_add_type_4'));
+    if (dailyOption.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        dailyOption,
+        80,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('record_add_type_list')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+    } else {
+      await tester.ensureVisible(dailyOption);
+    }
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('record_add_type_4')));
+    await tester.tap(dailyOption);
     await tester.pumpAndSettle();
     expect(find.text('新增日常测量'), findsOneWidget);
 
@@ -261,9 +273,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('records_add_button')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('record_add_type_4')));
+    final dailyOption = find.byKey(const Key('record_add_type_4'));
+    if (dailyOption.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        dailyOption,
+        80,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('record_add_type_list')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+    } else {
+      await tester.ensureVisible(dailyOption);
+    }
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('record_add_type_4')));
+    await tester.tap(dailyOption);
     await tester.pumpAndSettle();
 
     // 未填任何测量值

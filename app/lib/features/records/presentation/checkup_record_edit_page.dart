@@ -192,38 +192,19 @@ class _CheckupRecordEditPageState
 
   Future<void> _editItem(int index) async {
     final draft = _items[index].draft;
-    final refs = draft.effectiveReference;
-    final result = await showDialog<_ItemEditResult>(
+    final result = await showDialog<RecordItemEditResult>(
       context: context,
-      builder: (_) => _ItemEditDialog(
-        initialName: draft.name,
-        initialUnit: draft.unit ?? '',
-        initialMin: refs.min,
-        initialMax: refs.max,
-        initialText: refs.text ?? '',
-      ),
+      builder: (_) => RecordItemEditDialog(draft: draft),
     );
     if (!mounted || result == null) return;
-    final initialText = (refs.text ?? '').trim();
-    final textUnchanged = result.refText == initialText;
-    final refsChanged = result.refMin != refs.min ||
-        result.refMax != refs.max ||
-        (result.refText.isEmpty ? null : result.refText) !=
-            (initialText.isEmpty ? null : initialText);
-    final wasAuto = draft.refsAuto;
     setState(() {
-      draft.name = result.name;
-      draft.unit = result.unit.isEmpty ? null : result.unit;
-      if (refsChanged) {
-        // 自动范围只改了上下限时，丢弃旧的自动说明文字，改由新上下限展示
-        final overrideText =
-            (wasAuto && textUnchanged) ? null : result.refText;
-        draft.overrideReference(
-          min: result.refMin,
-          max: result.refMax,
-          text: overrideText,
-        );
-      }
+      draft.applyEdit(
+        name: result.name,
+        unit: result.unit,
+        refMin: result.refMin,
+        refMax: result.refMax,
+        refText: result.refText,
+      );
     });
     unawaited(_saveDraft());
   }
@@ -549,187 +530,6 @@ class _CheckupRecordEditPageState
                 ),
               ),
             ),
-    );
-  }
-}
-
-class _ItemEditResult {
-  const _ItemEditResult({
-    required this.name,
-    required this.unit,
-    this.refMin,
-    this.refMax,
-    required this.refText,
-  });
-
-  final String name;
-  final String unit;
-  final double? refMin;
-  final double? refMax;
-  final String refText;
-}
-
-class _ItemEditDialog extends StatefulWidget {
-  const _ItemEditDialog({
-    required this.initialName,
-    required this.initialUnit,
-    required this.initialMin,
-    required this.initialMax,
-    required this.initialText,
-  });
-
-  final String initialName;
-  final String initialUnit;
-  final double? initialMin;
-  final double? initialMax;
-  final String initialText;
-
-  @override
-  State<_ItemEditDialog> createState() => _ItemEditDialogState();
-}
-
-class _ItemEditDialogState extends State<_ItemEditDialog> {
-  late final TextEditingController _nameController;
-  late final TextEditingController _unitController;
-  late final TextEditingController _minController;
-  late final TextEditingController _maxController;
-  late final TextEditingController _textController;
-
-  String? _nameError;
-  String? _minError;
-  String? _maxError;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.initialName);
-    _unitController = TextEditingController(text: widget.initialUnit);
-    _minController = TextEditingController(
-      text: widget.initialMin == null ? '' : formatNumber(widget.initialMin!),
-    );
-    _maxController = TextEditingController(
-      text: widget.initialMax == null ? '' : formatNumber(widget.initialMax!),
-    );
-    _textController = TextEditingController(text: widget.initialText);
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _unitController.dispose();
-    _minController.dispose();
-    _maxController.dispose();
-    _textController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final name = _nameController.text.trim();
-    final unit = _unitController.text.trim();
-    final minText = _minController.text.trim();
-    final maxText = _maxController.text.trim();
-    final refText = _textController.text.trim();
-    final min = minText.isEmpty ? null : double.tryParse(minText);
-    final max = maxText.isEmpty ? null : double.tryParse(maxText);
-    setState(() {
-      _nameError = name.isEmpty ? '请输入指标名称' : null;
-      _minError = (minText.isNotEmpty && min == null) ? '请输入数字' : null;
-      _maxError = (maxText.isNotEmpty && max == null) ? '请输入数字' : null;
-    });
-    if (_nameError != null || _minError != null || _maxError != null) {
-      return;
-    }
-    Navigator.of(context).pop(
-      _ItemEditResult(
-        name: name,
-        unit: unit,
-        refMin: min,
-        refMax: max,
-        refText: refText,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('编辑指标'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key('checkup_item_edit_name'),
-              controller: _nameController,
-              maxLength: 128,
-              decoration: InputDecoration(
-                labelText: '指标名称',
-                counterText: '',
-                errorText: _nameError,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('checkup_item_edit_unit'),
-              controller: _unitController,
-              maxLength: 32,
-              decoration: const InputDecoration(
-                labelText: '单位（选填）',
-                counterText: '',
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('checkup_item_edit_ref_min'),
-              controller: _minController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-                signed: true,
-              ),
-              decoration: InputDecoration(
-                labelText: '参考范围下限（选填）',
-                helperText: '按报告印刷值填写，留空则使用词典默认范围',
-                errorText: _minError,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('checkup_item_edit_ref_max'),
-              controller: _maxController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-                signed: true,
-              ),
-              decoration: InputDecoration(
-                labelText: '参考范围上限（选填）',
-                errorText: _maxError,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const Key('checkup_item_edit_ref_text'),
-              controller: _textController,
-              maxLength: 128,
-              decoration: const InputDecoration(
-                labelText: '参考范围说明（选填）',
-                hintText: '例如：阴性、9–50',
-                counterText: '',
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
-        ),
-        FilledButton(
-          key: const Key('checkup_item_edit_save_button'),
-          onPressed: _submit,
-          child: const Text('确定'),
-        ),
-      ],
     );
   }
 }

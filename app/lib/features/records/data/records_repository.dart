@@ -53,6 +53,7 @@ class RecordsRepository {
     String? doctor,
     String? diagnosis,
     String? notes,
+    int? source,
     Map<String, dynamic>? extra,
     List<Map<String, dynamic>>? items,
   }) async {
@@ -67,6 +68,7 @@ class RecordsRepository {
         'doctor': ?_nonEmpty(doctor),
         'diagnosis': ?_nonEmpty(diagnosis),
         'notes': ?_nonEmpty(notes),
+        'source': ?source,
         'extra': ?(extra == null || extra.isEmpty ? null : extra),
         'items': ?(items == null || items.isEmpty ? null : items),
       };

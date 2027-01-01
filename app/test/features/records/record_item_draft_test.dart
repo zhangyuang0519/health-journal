@@ -164,6 +164,34 @@ void main() {
       expect(restored.effectiveReference.display, '115–150');
     });
 
+    test('applyEdit 修改名称/单位/参考范围；自动范围只改上下限时丢弃旧说明文字', () {
+      final draft = draftFromHgb()..valueText = '100';
+      draft.applyEdit(
+        name: '血红蛋白测定',
+        unit: 'g/dL',
+        refMin: 90,
+        refMax: 110,
+        refText: '90–110',
+      );
+      expect(draft.name, '血红蛋白测定');
+      expect(draft.unit, 'g/dL');
+      expect(draft.refsAuto, isFalse);
+      expect(draft.flag, RecordFlags.normal);
+
+      final auto = draftFromHgb()..valueText = '100';
+      auto.applyEdit(
+        name: '血红蛋白',
+        unit: 'g/L',
+        refMin: 90,
+        refMax: 110,
+        refText: '115–150',
+      );
+      expect(auto.refsAuto, isFalse);
+      expect(auto.refText, isNull);
+      expect(auto.effectiveReference.display, '90–110');
+      expect(auto.flag, RecordFlags.normal);
+    });
+
     test('无标准指标的草稿自动关闭 refsAuto', () {
       final json = {
         'metric': null,

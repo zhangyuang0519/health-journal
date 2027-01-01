@@ -13,6 +13,8 @@ import '../features/members/presentation/member_edit_page.dart';
 import '../features/members/presentation/member_profile_page.dart';
 import '../features/members/presentation/members_page.dart';
 import '../features/records/domain/record.dart';
+import '../features/records/presentation/ocr_confirm_page.dart';
+import '../features/records/presentation/ocr_upload_page.dart';
 import '../features/records/presentation/record_form_page.dart';
 import '../features/records/presentation/records_page.dart';
 
@@ -41,6 +43,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/chat', builder: (context, state) => const ChatPage()),
       GoRoute(path: '/records', builder: (context, state) => const RecordsPage()),
+      GoRoute(
+        path: '/records/ocr',
+        builder: (context, state) => const OcrUploadPage(),
+      ),
+      GoRoute(
+        path: '/records/ocr/confirm',
+        builder: (context, state) => OcrConfirmPage(
+          taskId: state.uri.queryParameters['taskId'] ?? '',
+        ),
+      ),
       GoRoute(
         path: '/records/new',
         builder: (context, state) => NewRecordPage(

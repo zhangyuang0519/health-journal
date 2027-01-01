@@ -62,6 +62,14 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: Text('添加健康记录', style: theme.textTheme.titleMedium),
                 ),
+                ListTile(
+                  key: const Key('record_add_ocr'),
+                  leading: const Icon(Icons.document_scanner_outlined),
+                  title: const Text('拍照 / 上传识别'),
+                  subtitle: const Text('拍报告、就诊记录，或选手机里的 PDF / Word 文件识别'),
+                  onTap: () => Navigator.of(sheetContext).pop(0),
+                ),
+                const Divider(height: 1),
                 for (final type in RecordTypes.all)
                   ListTile(
                     key: Key('record_add_type_$type'),
@@ -77,6 +85,10 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
       },
     );
     if (type == null || !mounted) return;
+    if (type == 0) {
+      context.push('/records/ocr');
+      return;
+    }
     context.push('/records/new?type=$type');
   }
 
@@ -289,7 +301,7 @@ class _RecordCard extends StatelessWidget {
           children: [
             const SizedBox(height: 2),
             Text(
-              '${record.typeLabel} · ${formatRecordOccurredAt(record.occurredAt)}',
+              '${record.typeLabel} · ${formatRecordOccurredAt(record.occurredAt)}${record.source == 1 ? ' · 识别录入' : ''}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

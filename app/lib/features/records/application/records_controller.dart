@@ -59,6 +59,7 @@ class RecordsController extends StateNotifier<RecordsState> {
     String? doctor,
     String? diagnosis,
     String? notes,
+    int? source,
     Map<String, dynamic>? extra,
     List<Map<String, dynamic>>? items,
   }) async {
@@ -72,6 +73,7 @@ class RecordsController extends StateNotifier<RecordsState> {
       doctor: doctor,
       diagnosis: diagnosis,
       notes: notes,
+      source: source,
       extra: extra,
       items: items,
     );

@@ -218,6 +218,32 @@ class RecordItemDraft {
     refsAuto = false;
   }
 
+  /// 应用「编辑指标」对话框的修改；参考范围有变化时转为手工范围。
+  /// 自动范围只改了上下限时，丢弃旧的自动说明文字，改由新上下限展示。
+  void applyEdit({
+    required String name,
+    required String unit,
+    double? refMin,
+    double? refMax,
+    required String refText,
+  }) {
+    final currentRefs = effectiveReference;
+    final initialText = (currentRefs.text ?? '').trim();
+    final newText = refText.trim();
+    final textUnchanged = newText == initialText;
+    final refsChanged = refMin != currentRefs.min ||
+        refMax != currentRefs.max ||
+        (newText.isEmpty ? null : newText) !=
+            (initialText.isEmpty ? null : initialText);
+    final wasAuto = refsAuto;
+    this.name = name;
+    this.unit = unit.isEmpty ? null : unit;
+    if (refsChanged) {
+      final overrideText = (wasAuto && textUnchanged) ? null : newText;
+      overrideReference(min: refMin, max: refMax, text: overrideText);
+    }
+  }
+
   /// 转为后端 RecordItemDto
   Map<String, dynamic> toPayload() {
     final trimmedName = name.trim();
