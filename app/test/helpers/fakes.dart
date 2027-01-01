@@ -665,11 +665,12 @@ class FakeRecordsRepository implements RecordsRepository {
       'items': items,
     });
     if (createError != null) throw createError!;
+    final recordId = '${_nextId++}';
     final recordItems = (items ?? const <Map<String, dynamic>>[])
         .map((item) => _itemFromPayload(item))
         .toList();
     final record = HealthRecord(
-      id: '${_nextId++}',
+      id: recordId,
       memberId: memberId,
       type: type,
       title: title,

@@ -12,6 +12,8 @@ import '../features/members/presentation/health_item_edit_page.dart';
 import '../features/members/presentation/member_edit_page.dart';
 import '../features/members/presentation/member_profile_page.dart';
 import '../features/members/presentation/members_page.dart';
+import '../features/records/domain/record.dart';
+import '../features/records/presentation/record_form_page.dart';
 import '../features/records/presentation/records_page.dart';
 
 class _RouterNotifier extends ChangeNotifier {
@@ -39,6 +41,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/chat', builder: (context, state) => const ChatPage()),
       GoRoute(path: '/records', builder: (context, state) => const RecordsPage()),
+      GoRoute(
+        path: '/records/new',
+        builder: (context, state) => NewRecordPage(
+          type: int.tryParse(state.uri.queryParameters['type'] ?? '') ??
+              RecordTypes.checkup,
+        ),
+      ),
+      GoRoute(
+        path: '/records/:id/edit',
+        builder: (context, state) => EditRecordPage(
+          recordId: state.pathParameters['id']!,
+        ),
+      ),
       GoRoute(path: '/members', builder: (context, state) => const MembersPage()),
       GoRoute(
         path: '/members/new',

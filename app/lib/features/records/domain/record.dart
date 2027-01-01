@@ -311,3 +311,12 @@ String formatRecordOccurredAt(DateTime occurredAt) {
   String two(int value) => value.toString().padLeft(2, '0');
   return '${formatDateOnlyDate(local)} ${two(local.hour)}:${two(local.minute)}';
 }
+
+/// 记录发生时间的日期部分（YYYY-MM-DD），用于表单回填。
+String formatRecordDateOnly(DateTime occurredAt) {
+  final utc = occurredAt.toUtc();
+  if (utc.hour == 0 && utc.minute == 0 && utc.second == 0) {
+    return formatDateOnlyDate(utc);
+  }
+  return formatDateOnlyDate(occurredAt.toLocal());
+}

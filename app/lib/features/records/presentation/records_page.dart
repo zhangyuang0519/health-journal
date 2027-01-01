@@ -32,8 +32,68 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           ),
         ],
       ),
+      floatingActionButton: current == null
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('records_add_button'),
+              onPressed: _showAddTypeSheet,
+              icon: const Icon(Icons.add),
+              label: const Text('添加记录'),
+            ),
       body: current == null ? const _NoMemberView() : _buildList(current.id),
     );
+  }
+
+  Future<void> _showAddTypeSheet() async {
+    final type = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text('添加健康记录', style: theme.textTheme.titleMedium),
+                ),
+                for (final type in RecordTypes.all)
+                  ListTile(
+                    key: Key('record_add_type_$type'),
+                    leading: Icon(_RecordCard.iconFor(type)),
+                    title: Text(RecordTypes.label(type)),
+                    subtitle: Text(_addTypeHint(type)),
+                    onTap: () => Navigator.of(sheetContext).pop(type),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (type == null || !mounted) return;
+    context.push('/records/new?type=$type');
+  }
+
+  static String _addTypeHint(int type) {
+    switch (type) {
+      case RecordTypes.checkup:
+        return '手动逐项录入体检指标';
+      case RecordTypes.visit:
+        return '记录一次就诊信息';
+      case RecordTypes.revisit:
+        return '下次复查时间与提醒';
+      case RecordTypes.dailyMeasure:
+        return '血压、血糖、体重、体温、心率快捷录入';
+      case RecordTypes.medication:
+        return '药名、剂量、频次与起止时间';
+      default:
+        return '';
+    }
   }
 
   Widget _buildList(String memberId) {
@@ -79,7 +139,7 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           ),
           const SizedBox(height: 8),
           if (filtered.isEmpty)
-            _EmptyView(filterType: _filterType)
+            _EmptyView(filterType: _filterType, onAdd: _showAddTypeSheet)
           else
             for (final record in filtered) _RecordCard(record: record),
         ],
@@ -153,9 +213,10 @@ class _FilterBar extends StatelessWidget {
 }
 
 class _EmptyView extends StatelessWidget {
-  const _EmptyView({required this.filterType});
+  const _EmptyView({required this.filterType, required this.onAdd});
 
   final int? filterType;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +235,13 @@ class _EmptyView extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(text, style: theme.textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            key: const Key('records_empty_add_button'),
+            onPressed: onAdd,
+            icon: const Icon(Icons.add),
+            label: const Text('添加记录'),
+          ),
         ],
       ),
     );
@@ -232,6 +300,8 @@ class _RecordCard extends StatelessWidget {
               ),
           ],
         ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/records/${record.id}/edit'),
       ),
     );
   }
