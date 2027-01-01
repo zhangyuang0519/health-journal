@@ -54,6 +54,7 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: ListView(
+              key: const Key('record_add_type_list'),
               shrinkWrap: true,
               padding: EdgeInsets.zero,
               children: [

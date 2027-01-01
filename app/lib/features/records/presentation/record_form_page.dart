@@ -6,6 +6,9 @@ import '../application/records_controller.dart';
 import '../domain/record.dart';
 import 'checkup_record_edit_page.dart';
 import 'daily_measure_record_edit_page.dart';
+import 'medication_record_edit_page.dart';
+import 'revisit_record_edit_page.dart';
+import 'visit_record_edit_page.dart';
 
 /// 新建记录入口：按类型分发到对应表单（/records/new?type=n）。
 class NewRecordPage extends ConsumerWidget {
@@ -19,14 +22,7 @@ class NewRecordPage extends ConsumerWidget {
     if (current == null) {
       return const _NoMemberScaffold();
     }
-    switch (type) {
-      case RecordTypes.checkup:
-        return CheckupRecordEditPage(memberId: current.id);
-      case RecordTypes.dailyMeasure:
-        return DailyMeasureRecordEditPage(memberId: current.id);
-      default:
-        return _PendingFormPage(type: type);
-    }
+    return _buildRecordForm(type, current.id, null);
   }
 }
 
@@ -62,22 +58,47 @@ class EditRecordPage extends ConsumerWidget {
         body: const Center(child: Text('记录不存在或已被删除')),
       );
     }
-    switch (record.type) {
-      case RecordTypes.checkup:
-        return CheckupRecordEditPage(
-          memberId: current.id,
-          recordId: record.id,
-          initialRecord: record,
-        );
-      case RecordTypes.dailyMeasure:
-        return DailyMeasureRecordEditPage(
-          memberId: current.id,
-          recordId: record.id,
-          initialRecord: record,
-        );
-      default:
-        return _PendingFormPage(type: record.type);
-    }
+    return _buildRecordForm(record.type, current.id, record);
+  }
+}
+
+Widget _buildRecordForm(int type, String memberId, HealthRecord? record) {
+  switch (type) {
+    case RecordTypes.checkup:
+      return CheckupRecordEditPage(
+        memberId: memberId,
+        recordId: record?.id,
+        initialRecord: record,
+      );
+    case RecordTypes.visit:
+      return VisitRecordEditPage(
+        memberId: memberId,
+        recordId: record?.id,
+        initialRecord: record,
+      );
+    case RecordTypes.revisit:
+      return RevisitRecordEditPage(
+        memberId: memberId,
+        recordId: record?.id,
+        initialRecord: record,
+      );
+    case RecordTypes.dailyMeasure:
+      return DailyMeasureRecordEditPage(
+        memberId: memberId,
+        recordId: record?.id,
+        initialRecord: record,
+      );
+    case RecordTypes.medication:
+      return MedicationRecordEditPage(
+        memberId: memberId,
+        recordId: record?.id,
+        initialRecord: record,
+      );
+    default:
+      return Scaffold(
+        appBar: AppBar(title: const Text('健康记录')),
+        body: const Center(child: Text('未知的记录类型')),
+      );
   }
 }
 
@@ -89,21 +110,6 @@ class _NoMemberScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('健康记录')),
       body: const Center(child: Text('请先选择或添加健康成员')),
-    );
-  }
-}
-
-/// 其余记录类型表单在后续提交中接入。
-class _PendingFormPage extends StatelessWidget {
-  const _PendingFormPage({required this.type});
-
-  final int type;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(RecordTypes.label(type))),
-      body: const Center(child: Text('该记录类型录入即将上线')),
     );
   }
 }
