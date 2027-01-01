@@ -9,7 +9,9 @@ import { ConversationsModule } from './modules/conversations/conversations.modul
 import { FamilyModule } from './modules/family/family.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MembersModule } from './modules/members/members.module.js';
+import { MetricsModule } from './modules/metrics/metrics.module.js';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
+import { RecordsModule } from './modules/records/records.module.js';
 import { RedisModule } from './modules/redis/redis.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
@@ -23,6 +25,8 @@ import { UsersModule } from './modules/users/users.module.js';
     FamilyModule,
     UsersModule,
     MembersModule,
+    RecordsModule,
+    MetricsModule,
     ConversationsModule,
     AuthModule,
   ],
