@@ -86,6 +86,8 @@ model Family {
   /// 6 位邀请码（可空；生成/重置时写入，7 天有效）
   inviteCode  String?   @unique @map("invite_code") @db.VarChar(16)
   inviteCodeExpiresAt DateTime? @map("invite_code_expires_at")
+  /// 解散申请时间（7 天冷静期起点；为空表示未申请解散）
+  dissolveRequestedAt DateTime? @map("dissolve_requested_at")
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
   deletedAt   DateTime? @map("deleted_at")
