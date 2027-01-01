@@ -49,6 +49,9 @@ interface RecordLike {
   type: number;
   title: string | null;
   facility: string | null;
+  department?: string | null;
+  doctor?: string | null;
+  diagnosis?: string | null;
   occurredAt: Date;
   items: RecordItemLike[];
 }
@@ -247,7 +250,41 @@ function buildProfileSummary(input: {
     }
   }
   lines.push(
-    `近期异常指标（近 3 个月）：${abnormal.length > 0 ? abnormal.join('；') : '无'}`,
+    `近期异常指标（近 3 个月）：${
+      abnormal.length > 0 ? limitJoined(abnormal, 220) : '无'
+    }`,
+  );
+
+  // 近 3 个月最新指标（含正常值）：按指标名去重保留最新一次，常见慢病指标优先，
+  // 保证用户问“我最近血糖怎么样”时即使血糖正常也能引用具体数字。
+  lines.push(
+    `近期指标（近 3 个月）：${
+      formatRecentMetrics(records) ?? '无'
+    }`,
+  );
+
+  // 近期就诊记录：带科室/医生/诊断，供回答引用就诊背景。
+  const visits = records
+    .filter((record) => record.type === 2)
+    .map((record) => {
+      const parts = [
+        `${formatDateOnly(record.occurredAt)} ${record.title ?? '就诊'}`,
+      ];
+      if (record.facility) parts.push(` · ${record.facility}`);
+      if (record.department) parts.push(` ${record.department}`);
+      if (record.doctor) parts.push(` ${record.doctor}`);
+      const diagnosis = record.diagnosis
+        ?.replace(/\s+/g, ' ')
+        .trim();
+      if (diagnosis) {
+        parts.push(`，诊断：${diagnosis.slice(0, 40)}`);
+      }
+      return parts.join('').trim();
+    });
+  lines.push(
+    `近期就诊记录（近 3 个月）：${
+      visits.length > 0 ? limitJoined(visits, 200) : '无'
+    }`,
   );
 
   const recentRecords = records.map((record) => {
@@ -258,10 +295,75 @@ function buildProfileSummary(input: {
     }`;
   });
   lines.push(
-    `近期记录（近 3 个月）：${recentRecords.length > 0 ? recentRecords.join('；') : '无'}`,
+    `近期记录（近 3 个月）：${
+      recentRecords.length > 0 ? limitJoined(recentRecords, 160) : '无'
+    }`,
   );
 
   return lines.join('\n');
+}
+
+const KEY_METRIC_KEYWORDS = [
+  '血糖',
+  '血压',
+  '血脂',
+  '胆固醇',
+  '甘油三酯',
+  '糖化',
+  '尿酸',
+  '肌酐',
+  '转氨酶',
+  '白细胞',
+  '血红蛋白',
+  '血小板',
+  '心率',
+  '体重',
+];
+
+function formatRecentMetrics(records: RecordLike[]): string | null {
+  const seen = new Set<string>();
+  const entries: Array<{ text: string; priority: number }> = [];
+  for (const record of records) {
+    for (const item of record.items) {
+      const name = item.name?.trim();
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      if (item.flag === 1 || item.flag === 2 || item.flag === 3) continue;
+      const value = formatRecordItemValue(item).replace(/\s+/g, ' ').trim();
+      if (!value) continue;
+      const priority = KEY_METRIC_KEYWORDS.some((keyword) =>
+        name.includes(keyword),
+      )
+        ? 0
+        : 1;
+      entries.push({
+        text: `${formatDateOnly(record.occurredAt)} ${name} ${value}`,
+        priority,
+      });
+    }
+  }
+  if (entries.length === 0) return null;
+  entries.sort((a, b) => a.priority - b.priority);
+  return limitJoined(
+    entries.map((entry) => entry.text),
+    260,
+  );
+}
+
+/** 拼接条目并限制总长度，超长时末尾加“等” */
+function limitJoined(entries: string[], maxChars: number): string {
+  const result: string[] = [];
+  let length = 0;
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index];
+    const extra = (result.length > 0 ? 1 : 0) + entry.length;
+    if (result.length > 0 && length + extra > maxChars) {
+      return `${result.join('；')}等`;
+    }
+    result.push(entry);
+    length += extra;
+  }
+  return result.join('；');
 }
 
 function formatHealthItem(item: HealthItemLike): string {

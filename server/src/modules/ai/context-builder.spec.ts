@@ -143,6 +143,85 @@ describe('ContextBuilder', () => {
     );
   });
 
+  it('近期指标包含正常值（去重取最新、常见指标优先），就诊记录带科室与诊断', async () => {
+    const prisma = makePrisma();
+    const redis = makeRedis();
+    prisma.member.findFirst.mockResolvedValue(makeMember());
+    prisma.memberHealthItem.findMany.mockResolvedValue([]);
+    prisma.record.findMany.mockResolvedValue([
+      makeRecord({
+        id: 3n,
+        type: 2,
+        title: '社区复诊',
+        facility: '社区卫生服务中心',
+        department: '内科',
+        doctor: '李医生',
+        diagnosis: '上呼吸道感染，建议多休息\n三天后复诊',
+        occurredAt: new Date('2026-12-25T00:00:00.000Z'),
+        items: [],
+      }),
+      makeRecord({
+        id: 2n,
+        type: 1,
+        title: '年度体检',
+        facility: '体检中心',
+        occurredAt: new Date('2026-12-20T00:00:00.000Z'),
+        items: [
+          {
+            name: '尿蛋白',
+            valueNum: null,
+            valueText: '阴性',
+            unit: null,
+            flag: 0,
+          },
+          {
+            name: '空腹血糖',
+            valueNum: 5.4,
+            valueText: null,
+            unit: 'mmol/L',
+            flag: 0,
+          },
+        ],
+      }),
+      makeRecord({
+        id: 1n,
+        type: 1,
+        title: '旧体检',
+        facility: '体检中心',
+        occurredAt: new Date('2026-11-01T00:00:00.000Z'),
+        items: [
+          {
+            name: '空腹血糖',
+            valueNum: 6.1,
+            valueText: null,
+            unit: 'mmol/L',
+            flag: 0,
+          },
+        ],
+      }),
+    ]);
+    const builder = new ContextBuilder(
+      prisma as unknown as PrismaService,
+      redis.service as unknown as RedisService,
+    );
+
+    const ctx = await builder.build(1n);
+
+    expect(ctx.summary).toContain(
+      '近期指标（近 3 个月）：2026-12-20 空腹血糖 5.4 mmol/L',
+    );
+    expect(ctx.summary).not.toContain('2026-11-01 空腹血糖 6.1');
+    expect(ctx.summary).toContain('2026-12-20 尿蛋白 阴性');
+    // 常见慢病指标排在前面
+    expect(ctx.summary.indexOf('空腹血糖 5.4')).toBeLessThan(
+      ctx.summary.indexOf('尿蛋白 阴性'),
+    );
+    expect(ctx.summary).toContain(
+      '近期就诊记录（近 3 个月）：2026-12-25 社区复诊 · 社区卫生服务中心 内科 李医生，诊断：上呼吸道感染，建议多休息 三天后复诊',
+    );
+    expect(ctx.summary.length).toBeLessThanOrEqual(MAX_PROFILE_SUMMARY_CHARS);
+  });
+
   it('按年龄分组：儿童 <14、老人 >=60、其他成人', async () => {
     const prisma = makePrisma();
     const redis = makeRedis();
