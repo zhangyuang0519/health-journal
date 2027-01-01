@@ -21,9 +21,11 @@ import 'package:health_journal/features/records/data/metrics_repository.dart';
 import 'package:health_journal/features/records/data/ocr_media_picker.dart';
 import 'package:health_journal/features/records/data/ocr_repository.dart';
 import 'package:health_journal/features/records/data/records_repository.dart';
+import 'package:health_journal/features/records/data/trend_repository.dart';
 import 'package:health_journal/features/records/domain/metric.dart';
 import 'package:health_journal/features/records/domain/ocr_task.dart';
 import 'package:health_journal/features/records/domain/record.dart';
+import 'package:health_journal/features/records/domain/trend.dart';
 
 class InMemoryLocalStore implements LocalStore {
   final Map<String, Object?> _values = {};
@@ -1029,5 +1031,48 @@ class FakeOcrMediaPicker implements OcrMediaPicker {
     pickDocumentCalls++;
     if (error != null) throw error!;
     return documentResult;
+  }
+}
+
+class FakeTrendRepository implements TrendRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  final Map<String, List<TrendMetricSummary>> metricsByMember = {};
+  final Map<String, TrendSeries> seriesByKey = {};
+  final Map<String, Object> seriesErrors = {};
+  Object? metricsError;
+  int metricsCalls = 0;
+  int seriesCalls = 0;
+  final List<String> seriesRequests = [];
+
+  static String _key(String memberId, String code) => '$memberId:$code';
+
+  void seedMetrics(String memberId, List<TrendMetricSummary> metrics) {
+    metricsByMember[memberId] = [...metrics];
+  }
+
+  void seedSeries(String memberId, TrendSeries series) {
+    seriesByKey[_key(memberId, series.code)] = series;
+  }
+
+  @override
+  Future<List<TrendMetricSummary>> fetchTrendMetrics(String memberId) async {
+    metricsCalls++;
+    if (metricsError != null) throw metricsError!;
+    return metricsByMember[memberId] ?? const [];
+  }
+
+  @override
+  Future<TrendSeries> fetchSeries(String memberId, String code) async {
+    seriesCalls++;
+    seriesRequests.add(_key(memberId, code));
+    final error = seriesErrors[code];
+    if (error != null) throw error;
+    final series = seriesByKey[_key(memberId, code)];
+    if (series == null) {
+      return TrendSeries(code: code, name: code);
+    }
+    return series;
   }
 }

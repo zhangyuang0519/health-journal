@@ -17,6 +17,8 @@ import '../features/records/presentation/ocr_confirm_page.dart';
 import '../features/records/presentation/ocr_upload_page.dart';
 import '../features/records/presentation/record_form_page.dart';
 import '../features/records/presentation/records_page.dart';
+import '../features/records/presentation/trend_chart_page.dart';
+import '../features/records/presentation/trend_metrics_page.dart';
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(Ref ref) {
@@ -58,6 +60,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => NewRecordPage(
           type: int.tryParse(state.uri.queryParameters['type'] ?? '') ??
               RecordTypes.checkup,
+        ),
+      ),
+      GoRoute(
+        path: '/records/trend',
+        builder: (context, state) => const TrendMetricsPage(),
+      ),
+      GoRoute(
+        path: '/records/trend/:code',
+        builder: (context, state) => TrendChartPage(
+          code: Uri.decodeComponent(state.pathParameters['code'] ?? ''),
         ),
       ),
       GoRoute(

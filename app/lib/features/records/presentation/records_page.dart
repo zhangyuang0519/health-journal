@@ -25,8 +25,14 @@ class _RecordsPageState extends ConsumerState<RecordsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('健康记录'),
-        actions: const [
-          Padding(
+        actions: [
+          IconButton(
+            key: const Key('records_trend_button'),
+            tooltip: '指标趋势',
+            icon: const Icon(Icons.show_chart),
+            onPressed: () => context.push('/records/trend'),
+          ),
+          const Padding(
             padding: EdgeInsets.only(right: 4),
             child: MemberSwitcherButton(),
           ),
