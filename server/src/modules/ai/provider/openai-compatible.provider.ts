@@ -15,10 +15,16 @@ export class LlmUpstreamError extends Error {
   }
 }
 
+interface OpenAiToolCallDelta {
+  index?: unknown;
+  id?: unknown;
+  function?: { name?: unknown; arguments?: unknown };
+}
+
 interface OpenAiStreamChunk {
   model?: unknown;
   choices?: Array<{
-    delta?: { content?: unknown };
+    delta?: { content?: unknown; tool_calls?: unknown };
   }>;
   usage?: {
     prompt_tokens?: unknown;
@@ -109,6 +115,9 @@ export class OpenAICompatibleProvider implements LlmProvider {
       stream_options: { include_usage: true },
       temperature: options?.temperature ?? 0.2,
       max_tokens: options?.maxTokens ?? 800,
+      ...(options?.tools && options.tools.length > 0
+        ? { tools: options.tools, tool_choice: options.toolChoice ?? 'auto' }
+        : {}),
     };
 
     let response: Response;
@@ -138,6 +147,10 @@ export class OpenAICompatibleProvider implements LlmProvider {
     let usage: LlmUsage | null = null;
     let output = '';
     let finished = false;
+    const toolCalls = new Map<
+      number,
+      { id: string; name: string; arguments: string }
+    >();
 
     try {
       while (!finished) {
@@ -176,6 +189,32 @@ export class OpenAICompatibleProvider implements LlmProvider {
             yield { type: 'delta', content };
           }
 
+          const rawToolCalls = parsed.choices?.[0]?.delta?.tool_calls;
+          if (Array.isArray(rawToolCalls)) {
+            for (const rawCall of rawToolCalls as OpenAiToolCallDelta[]) {
+              const index =
+                typeof rawCall.index === 'number' ? rawCall.index : 0;
+              const current = toolCalls.get(index) ?? {
+                id: '',
+                name: '',
+                arguments: '',
+              };
+              if (typeof rawCall.id === 'string' && rawCall.id.length > 0) {
+                current.id = rawCall.id;
+              }
+              if (
+                typeof rawCall.function?.name === 'string' &&
+                rawCall.function.name.length > 0
+              ) {
+                current.name += rawCall.function.name;
+              }
+              if (typeof rawCall.function?.arguments === 'string') {
+                current.arguments += rawCall.function.arguments;
+              }
+              toolCalls.set(index, current);
+            }
+          }
+
           if (parsed.usage) {
             const promptTokens = Number(parsed.usage.prompt_tokens);
             const completionTokens = Number(parsed.usage.completion_tokens);
@@ -196,6 +235,20 @@ export class OpenAICompatibleProvider implements LlmProvider {
       throw new LlmUpstreamError('stream_failed');
     } finally {
       reader.releaseLock();
+    }
+
+    for (const [, call] of [...toolCalls.entries()].sort(
+      (a, b) => a[0] - b[0],
+    )) {
+      if (call.name.trim().length === 0) continue;
+      yield {
+        type: 'tool_call',
+        call: {
+          id: call.id || `call_${call.name}`,
+          name: call.name,
+          arguments: call.arguments,
+        },
+      };
     }
 
     yield {

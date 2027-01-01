@@ -126,6 +126,85 @@ describe('OpenAICompatibleProvider', () => {
     ]);
   });
 
+  it('支持 tools 请求字段与流式 tool_calls 增量拼接，在 done 前产出完整调用', async () => {
+    const fetchMock = vi.fn(async () =>
+      sseResponse([
+        'data: {"choices":[{"delta":{"content":"好的"}}]}\n\n',
+        'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","function":{"name":"show_quick","arguments":"{\\"record_"}}]}}]}\n\n',
+        'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"type\\":4,\\"items\\":[]}"}}]}}]}\n\n',
+        'data: {"choices":[{"delta":{"tool_calls":[{"index":1,"id":"call_2","function":{"name":"propose_item","arguments":"{}"}}]}}]}\n\n',
+        'data: {"choices":[],"usage":{"prompt_tokens":20,"completion_tokens":8}}\n\ndata: [DONE]\n\n',
+      ]),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAICompatibleProvider(makeConfig(CONFIGURED));
+    const tools = [
+      {
+        type: 'function' as const,
+        function: {
+          name: 'show_quick',
+          description: '快捷记录卡片',
+          parameters: { type: 'object', properties: {} },
+        },
+      },
+    ];
+
+    const events = await collect(
+      provider.chatStream([{ role: 'user', content: '血糖 6.1' }], {
+        tools,
+      }),
+    );
+
+    expect(events).toEqual([
+      { type: 'delta', content: '好的' },
+      {
+        type: 'tool_call',
+        call: {
+          id: 'call_1',
+          name: 'show_quick',
+          arguments: '{"record_type":4,"items":[]}',
+        },
+      },
+      {
+        type: 'tool_call',
+        call: { id: 'call_2', name: 'propose_item', arguments: '{}' },
+      },
+      {
+        type: 'done',
+        usage: {
+          model: 'qwen-plus-test',
+          promptTokens: 20,
+          completionTokens: 8,
+        },
+      },
+    ]);
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
+        .body as string,
+    ) as Record<string, unknown>;
+    expect(body).toMatchObject({ tools, tool_choice: 'auto' });
+  });
+
+  it('未传 tools 时请求体不含 tools/tool_choice', async () => {
+    const fetchMock = vi.fn(async () =>
+      sseResponse([
+        'data: {"choices":[{"delta":{"content":"ok"}}]}\n\n',
+        'data: [DONE]\n\n',
+      ]),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAICompatibleProvider(makeConfig(CONFIGURED));
+
+    await collect(provider.chatStream([{ role: 'user', content: 'hi' }]));
+
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
+        .body as string,
+    ) as Record<string, unknown>;
+    expect(body).not.toHaveProperty('tools');
+    expect(body).not.toHaveProperty('tool_choice');
+  });
+
   it('支持覆盖 temperature/maxTokens/model；无 usage 时估算 token', async () => {
     const fetchMock = vi.fn(async () =>
       sseResponse([
