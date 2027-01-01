@@ -35,6 +35,12 @@ describe('OutputGuard', () => {
     expect(pieces).not.toContain('2 片');
     expect(pieces).not.toContain('一天两次');
     expect(pieces).toContain('请遵医嘱');
+
+    const nightly = guard.filter(
+      '孟鲁司特钠咀嚼片通常每晚服用一次，具体请按药品说明书。',
+    );
+    expect(nightly).not.toContain('每晚服用一次');
+    expect(nightly).toContain('请遵医嘱');
   });
 
   it('用药时长上限表述（疗程）替换为“请遵医嘱”，不误伤症状持续时间', () => {

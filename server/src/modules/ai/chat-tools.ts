@@ -71,7 +71,7 @@ export const CHAT_TOOL_DEFINITIONS: LlmToolDefinition[] = [
     function: {
       name: QUICK_RECORD_TOOL,
       description:
-        '当回答涉及用户可记录的健康指标（血压、血糖、体重、体温、心率，或体检报告里的化验指标），且用户可能想把一次测量或体检结果记下来时调用，生成一张可预填录入表单的快捷记录卡片。普通科普、未提到具体数值、或用户明确不想记录时不要调用。',
+        '当用户明确给出一次具体的测量/体检指标数值（血压、血糖、体重、体温、心率或化验指标）并可能想记录，或明确要求记录时调用，生成一张可预填录入表单的快捷记录卡片。普通科普、咨询症状、问指标含义、未提到具体数值、或用户明确不想记录时不要调用，也不要生成空值占位项。',
       parameters: {
         type: 'object',
         properties: {
@@ -107,7 +107,8 @@ export const CHAT_TOOL_DEFINITIONS: LlmToolDefinition[] = [
                 },
                 value: {
                   type: 'string',
-                  description: '数值（如“6.1”“150”）；血压两项请分开两条',
+                  description:
+                    '必填，用户提供或回答中明确出现的具体数值（如“6.1”“150”）；没有具体数值时不要调用本工具；血压两项请分开两条',
                 },
                 unit: { type: 'string', description: '单位，如 mmol/L、mmHg' },
               },
