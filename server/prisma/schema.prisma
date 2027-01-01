@@ -346,6 +346,8 @@ model Message {
   completionTokens Int?     @map("completion_tokens") @db.UnsignedInt
   latencyMs        Int?     @map("latency_ms") @db.UnsignedInt
   redFlagHit       Boolean  @default(false) @map("red_flag_hit")
+  /// 结构化附加数据（快捷记录卡片、档案提议等 JSON，仅助手消息）
+  meta             Json?
   createdAt        DateTime @default(now()) @map("created_at")
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)

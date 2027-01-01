@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -117,6 +118,52 @@ export class ConversationsController {
     return rows.map(toPublicMessage);
   }
 
+  @Post(':conversationId/messages/:messageId/profile-proposals/:index/confirm')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: '确认“记入档案”提议并写入健康档案（步骤 19）' })
+  async confirmProposal(
+    @CurrentFamily() family: FamilyMembership,
+    @Param('conversationId') conversationId: string,
+    @Param('messageId') messageId: string,
+    @Param('index') index: string,
+    @CurrentUser() user: AuthUser,
+    @Req() req: Request,
+  ) {
+    const updated = await this.conversations.confirmProfileProposal(
+      family.familyId,
+      parseConversationId(conversationId),
+      parseMessageId(messageId),
+      parseProposalIndex(index),
+      {
+        userId: user.id,
+        ip: req.ip ?? null,
+        ua:
+          typeof req.headers['user-agent'] === 'string'
+            ? req.headers['user-agent']
+            : null,
+      },
+    );
+    return toPublicMessage(updated);
+  }
+
+  @Post(':conversationId/messages/:messageId/profile-proposals/:index/dismiss')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: '忽略“记入档案”提议（不写档案）' })
+  async dismissProposal(
+    @CurrentFamily() family: FamilyMembership,
+    @Param('conversationId') conversationId: string,
+    @Param('messageId') messageId: string,
+    @Param('index') index: string,
+  ) {
+    const updated = await this.conversations.dismissProfileProposal(
+      family.familyId,
+      parseConversationId(conversationId),
+      parseMessageId(messageId),
+      parseProposalIndex(index),
+    );
+    return toPublicMessage(updated);
+  }
+
   @Post(':conversationId/messages')
   @ApiOperation({
     summary: '发送消息并流式返回 AI 回答（SSE：delta / done / error）',
@@ -188,6 +235,26 @@ function parseConversationId(raw: string): bigint {
     });
   }
   return BigInt(raw);
+}
+
+function parseMessageId(raw: string): bigint {
+  if (!/^\d+$/.test(raw)) {
+    throw new NotFoundException({
+      code: 'MESSAGE_NOT_FOUND',
+      message: '消息不存在',
+    });
+  }
+  return BigInt(raw);
+}
+
+function parseProposalIndex(raw: string): number {
+  if (!/^\d+$/.test(raw)) {
+    throw new BadRequestException({
+      code: 'PROFILE_PROPOSAL_INVALID_INDEX',
+      message: '提议索引不正确',
+    });
+  }
+  return Number(raw);
 }
 
 function safeErrorTag(error: unknown): string {

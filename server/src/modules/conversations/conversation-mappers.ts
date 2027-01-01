@@ -1,4 +1,9 @@
 import type { Conversation, Message } from '../../generated/prisma/client.js';
+import {
+  parseStoredMeta,
+  type ProfileProposal,
+  type QuickRecordCard,
+} from '../ai/chat-tools.js';
 import { loadTopicRepliesConfig } from '../ai/safety/safety-config.js';
 
 export interface PublicConversation {
@@ -23,6 +28,10 @@ export interface PublicMessage {
   redFlagHit: boolean;
   /** 偏题固定话术（当日第 4 次起）附带的健康问题快捷卡片；仅这些助手消息返回 */
   quickReplies?: string[];
+  /** 步骤 19：AI 回答附带的快捷记录卡片 */
+  quickRecordCards?: QuickRecordCard[];
+  /** 步骤 19：AI 提议“记入档案”的待确认项 */
+  profileProposals?: ProfileProposal[];
   createdAt: string;
 }
 
@@ -43,6 +52,7 @@ export function toPublicConversation(
 
 export function toPublicMessage(message: Message): PublicMessage {
   const quickReplies = quickRepliesFor(message);
+  const meta = parseStoredMeta(message.meta);
   return {
     id: message.id.toString(),
     role: message.role,
@@ -56,6 +66,12 @@ export function toPublicMessage(message: Message): PublicMessage {
     redFlagHit: message.redFlagHit,
     createdAt: message.createdAt.toISOString(),
     ...(quickReplies ? { quickReplies } : {}),
+    ...(meta.quickRecordCards
+      ? { quickRecordCards: meta.quickRecordCards }
+      : {}),
+    ...(meta.profileProposals
+      ? { profileProposals: meta.profileProposals }
+      : {}),
   };
 }
 

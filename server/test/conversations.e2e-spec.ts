@@ -11,7 +11,12 @@ import type {
   LlmMessage,
   LlmProvider,
   LlmStreamChunk,
+  LlmToolCall,
 } from '../src/modules/ai/provider/llm-provider.interface.js';
+import {
+  PROFILE_PROPOSAL_TOOL,
+  QUICK_RECORD_TOOL,
+} from '../src/modules/ai/chat-tools.js';
 import { PrismaService } from '../src/modules/prisma/prisma.service.js';
 
 function uniquePhone(prefix = '136'): string {
@@ -26,6 +31,7 @@ class FakeLlmProvider implements LlmProvider {
   intentCalls = 0;
   replyBuilder: (messages: LlmMessage[]) => string = () =>
     '这是健康参考回答：请先休息观察。';
+  toolCallsBuilder: ((messages: LlmMessage[]) => LlmToolCall[]) | null = null;
 
   isConfigured(): boolean {
     return this.configured;
@@ -65,6 +71,11 @@ class FakeLlmProvider implements LlmProvider {
     const step = Math.max(1, Math.ceil(content.length / 3));
     for (let i = 0; i < content.length; i += step) {
       yield { type: 'delta', content: content.slice(i, i + step) };
+    }
+    if (this.toolCallsBuilder) {
+      for (const call of this.toolCallsBuilder(messages)) {
+        yield { type: 'tool_call', call };
+      }
     }
     yield {
       type: 'done',
@@ -125,6 +136,7 @@ describe('Conversations / AI chat (e2e)', () => {
     fakeProvider.captured = [];
     fakeProvider.intentCalls = 0;
     fakeProvider.replyBuilder = () => '这是健康参考回答：请先休息观察。';
+    fakeProvider.toolCallsBuilder = null;
   });
 
   afterAll(async () => {
@@ -184,6 +196,8 @@ describe('Conversations / AI chat (e2e)', () => {
       ['delete', '/conversations/1'],
       ['get', '/conversations/1/messages'],
       ['post', '/conversations/1/messages', { content: '你好' }],
+      ['post', '/conversations/1/messages/1/profile-proposals/0/confirm'],
+      ['post', '/conversations/1/messages/1/profile-proposals/0/dismiss'],
     ];
     for (const [method, path, body] of cases) {
       const req = (
@@ -628,6 +642,208 @@ describe('Conversations / AI chat (e2e)', () => {
     });
     expect(rows).toHaveLength(2);
     expect(rows.every((row) => row.redFlagHit)).toBe(true);
+  });
+
+  it('步骤19：快捷记录卡片与档案提议 SSE/历史返回；确认后写入档案并失效上下文缓存', async () => {
+    const server = app.getHttpServer();
+    const accountA = await login();
+    const accountB = await login();
+    const member = await createMember(accountA.accessToken, {
+      name: '王奶奶',
+      birthDate: '1950-01-01',
+    });
+    const conversation = await createConversation(
+      accountA.accessToken,
+      member.id,
+    );
+
+    fakeProvider.replyBuilder = () =>
+      '可以记录这次血糖。另外已为你准备档案提议，请确认后才会写入档案。';
+    fakeProvider.toolCallsBuilder = () => [
+      {
+        id: 'call_quick',
+        name: QUICK_RECORD_TOOL,
+        arguments: JSON.stringify({
+          record_type: 4,
+          daily_kind: 'glu',
+          items: [{ name: '空腹血糖', value: '6.1', unit: 'mmol/L' }],
+        }),
+      },
+      {
+        id: 'call_prop_1',
+        name: PROFILE_PROPOSAL_TOOL,
+        arguments: JSON.stringify({
+          item_type: 1,
+          name: '青霉素',
+          detail: { reaction: '皮疹' },
+        }),
+      },
+      {
+        id: 'call_prop_2',
+        name: PROFILE_PROPOSAL_TOOL,
+        arguments: JSON.stringify({
+          item_type: 3,
+          name: '氨氯地平',
+          detail: { dose: '5mg', frequency: '每日一次' },
+        }),
+      },
+    ];
+
+    const chat = await request(server)
+      .post(`/conversations/${conversation.id}/messages`)
+      .set(auth(accountA.accessToken))
+      .send({ content: '我最近血糖 6.1，我对青霉素过敏，还一直吃氨氯地平' })
+      .expect(200);
+    const events = parseSse(responseText(chat));
+    const done = events.find((event) => event.event === 'done')?.data;
+    expect(done.assistantMessage.content).toContain('请确认');
+    expect(done.assistantMessage.quickRecordCards).toHaveLength(1);
+    expect(done.assistantMessage.quickRecordCards[0]).toMatchObject({
+      recordType: 4,
+      dailyKind: 'glu',
+      items: [{ code: 'GLU', name: '空腹血糖', value: '6.1', unit: 'mmol/L' }],
+    });
+    expect(done.assistantMessage.profileProposals).toHaveLength(2);
+    expect(
+      done.assistantMessage.profileProposals.every(
+        (item: { status: string }) => item.status === 'pending',
+      ),
+    ).toBe(true);
+
+    // 持久化：消息 meta 与历史接口都能恢复卡片与提议
+    const assistantId = done.assistantMessage.id as string;
+    const stored = await prisma.message.findUnique({
+      where: { id: BigInt(assistantId) },
+    });
+    expect(stored?.meta).not.toBeNull();
+    const history = await request(server)
+      .get(`/conversations/${conversation.id}/messages`)
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    const historyAssistant = history.body.data.find(
+      (row: { id: string }) => row.id === assistantId,
+    );
+    expect(historyAssistant.quickRecordCards).toHaveLength(1);
+    expect(historyAssistant.profileProposals).toHaveLength(2);
+    const userIdMessage = history.body.data.find(
+      (row: { role: number }) => row.role === 1,
+    );
+
+    // 越权：其他家庭确认/忽略均 403
+    for (const action of ['confirm', 'dismiss']) {
+      const forbidden = await request(server)
+        .post(
+          `/conversations/${conversation.id}/messages/${assistantId}/profile-proposals/0/${action}`,
+        )
+        .set(auth(accountB.accessToken))
+        .expect(403);
+      expect(forbidden.body.code).toBe('FAMILY_FORBIDDEN');
+    }
+    const untouched = await request(server)
+      .get(`/members/${member.id}/health-items`)
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    expect(untouched.body.data).toHaveLength(0);
+
+    // 校验：非法索引 / 不存在提议 / 非助手消息
+    await request(server)
+      .post(
+        `/conversations/${conversation.id}/messages/${assistantId}/profile-proposals/abc/confirm`,
+      )
+      .set(auth(accountA.accessToken))
+      .expect(400);
+    const missingProposal = await request(server)
+      .post(
+        `/conversations/${conversation.id}/messages/${assistantId}/profile-proposals/9/confirm`,
+      )
+      .set(auth(accountA.accessToken))
+      .expect(404);
+    expect(missingProposal.body.code).toBe('PROFILE_PROPOSAL_NOT_FOUND');
+    const userMessageRes = await request(server)
+      .post(
+        `/conversations/${conversation.id}/messages/${userIdMessage.id as string}/profile-proposals/0/confirm`,
+      )
+      .set(auth(accountA.accessToken))
+      .expect(404);
+    expect(userMessageRes.body.code).toBe('MESSAGE_NOT_FOUND');
+
+    // 确认第 0 条（青霉素）：写入档案、更新 meta、写审计
+    const confirmed = await request(server)
+      .post(
+        `/conversations/${conversation.id}/messages/${assistantId}/profile-proposals/0/confirm`,
+      )
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    expect(confirmed.body.data.profileProposals[0]).toMatchObject({
+      status: 'confirmed',
+      name: '青霉素',
+      itemId: expect.stringMatching(/^\d+$/) as unknown,
+    });
+    expect(confirmed.body.data.profileProposals[1].status).toBe('pending');
+
+    const itemsRes = await request(server)
+      .get(`/members/${member.id}/health-items`)
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    expect(itemsRes.body.data).toHaveLength(1);
+    expect(itemsRes.body.data[0]).toMatchObject({
+      type: 1,
+      name: '青霉素',
+      detail: { reaction: '皮疹' },
+      status: 1,
+    });
+    const audit = await prisma.auditLog.findFirst({
+      where: {
+        userId: BigInt(accountA.userId),
+        action: 'health_item.create_from_chat',
+      },
+    });
+    expect(audit).not.toBeNull();
+
+    // 重复确认幂等：不重复建档
+    const again = await request(server)
+      .post(
+        `/conversations/${conversation.id}/messages/${assistantId}/profile-proposals/0/confirm`,
+      )
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    expect(again.body.data.profileProposals[0].status).toBe('confirmed');
+    const itemsAfterAgain = await request(server)
+      .get(`/members/${member.id}/health-items`)
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    expect(itemsAfterAgain.body.data).toHaveLength(1);
+
+    // 档案变更后上下文缓存失效：下一轮提问的 system prompt 含新过敏史
+    fakeProvider.toolCallsBuilder = null;
+    await request(server)
+      .post(`/conversations/${conversation.id}/messages`)
+      .set(auth(accountA.accessToken))
+      .send({ content: '我青霉素过敏，平时要注意什么' })
+      .expect(200);
+    const latestPrompt = fakeProvider.captured.at(-1)?.[0].content ?? '';
+    expect(latestPrompt).toContain('过敏史：青霉素（反应：皮疹）');
+
+    // 忽略第 1 条（氨氯地平）：不写档案；之后确认返回 409
+    const dismissed = await request(server)
+      .post(
+        `/conversations/${conversation.id}/messages/${assistantId}/profile-proposals/1/dismiss`,
+      )
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    expect(dismissed.body.data.profileProposals[1].status).toBe('dismissed');
+    const itemsAfterDismiss = await request(server)
+      .get(`/members/${member.id}/health-items`)
+      .set(auth(accountA.accessToken))
+      .expect(200);
+    expect(itemsAfterDismiss.body.data).toHaveLength(1);
+    const conflict = await request(server)
+      .post(
+        `/conversations/${conversation.id}/messages/${assistantId}/profile-proposals/1/confirm`,
+      )
+      .set(auth(accountA.accessToken))
+      .expect(409);
+    expect(conflict.body.code).toBe('PROFILE_PROPOSAL_DISMISSED');
   });
 
   it('模型未配置时返回 503 AI_NOT_CONFIGURED，不落库不返回 SSE', async () => {

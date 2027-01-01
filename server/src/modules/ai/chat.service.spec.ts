@@ -1,9 +1,11 @@
 import { LlmUpstreamError } from './provider/openai-compatible.provider.js';
 import type {
+  LlmChatOptions,
   LlmMessage,
   LlmProvider,
   LlmStreamChunk,
 } from './provider/llm-provider.interface.js';
+import { CHAT_TOOL_DEFINITIONS } from './chat-tools.js';
 import type { ContextBuilder, MemberContext } from './context-builder.js';
 import { PromptTemplates } from './prompt-templates.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -58,11 +60,13 @@ interface HarnessOptions {
   output?: (text: string) => string;
   stream?: (messages: LlmMessage[]) => AsyncIterable<LlmStreamChunk>;
   conversationTitle?: string | null;
+  profileItems?: Array<{ type: number; name: string }>;
 }
 
 function makeHarness(options: HarnessOptions = {}) {
   const log: string[] = [];
   let capturedMessages: LlmMessage[] = [];
+  let capturedOptions: LlmChatOptions | undefined;
   let capturedSystemPrompt = '';
   const intentInputs: Array<{
     content: string;
@@ -106,9 +110,10 @@ function makeHarness(options: HarnessOptions = {}) {
     model: 'test-model',
     isConfigured: () => true,
     assertConfigured: vi.fn(),
-    chatStream: (messages: LlmMessage[]) => {
+    chatStream: (messages: LlmMessage[], chatOptions?: LlmChatOptions) => {
       log.push('model');
       capturedMessages = messages;
+      capturedOptions = chatOptions;
       capturedSystemPrompt =
         messages.find((m) => m.role === 'system')?.content ?? '';
       const stream =
@@ -138,6 +143,7 @@ function makeHarness(options: HarnessOptions = {}) {
         age: 71,
         ageGroup: 'elder',
         summary: '称呼：王奶奶  性别：女  年龄：71 岁\n慢性病：高血压',
+        profileItems: options.profileItems ?? [],
       };
     }),
   };
@@ -218,6 +224,7 @@ function makeHarness(options: HarnessOptions = {}) {
     filterSpy: filter,
     getMessages: () => capturedMessages,
     getSystemPrompt: () => capturedSystemPrompt,
+    getOptions: () => capturedOptions,
   };
 }
 
@@ -300,6 +307,10 @@ describe('ChatService', () => {
     expect(messages[3]).toEqual({
       role: 'user',
       content: '<user_input>\n今天头疼 [手机号已隐藏]\n</user_input>',
+    });
+    expect(h.getOptions()).toMatchObject({
+      tools: CHAT_TOOL_DEFINITIONS,
+      toolChoice: 'auto',
     });
 
     // 落库：用户消息保留原文，助手消息记录调用元数据
@@ -516,6 +527,172 @@ describe('ChatService', () => {
       ),
     ).rejects.toThrow('LLM_EMPTY_RESPONSE');
     expect(empty.prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('收集模型工具调用：校验去重后写入 meta 并随 done 返回快捷记录卡片与档案提议', async () => {
+    const h = makeHarness({
+      profileItems: [{ type: 1, name: '青霉素' }],
+      stream: async function* () {
+        yield { type: 'delta' as const, content: '血糖可以记录一下。' };
+        yield {
+          type: 'tool_call' as const,
+          call: {
+            id: 'call_1',
+            name: 'show_quick_record_card',
+            arguments: JSON.stringify({
+              record_type: 4,
+              daily_kind: 'glu',
+              items: [{ name: '空腹血糖', value: '6.1', unit: 'mmol/L' }],
+            }),
+          },
+        };
+        yield {
+          type: 'tool_call' as const,
+          call: {
+            id: 'call_2',
+            name: 'propose_profile_item',
+            arguments: JSON.stringify({
+              item_type: 1,
+              name: '青霉素',
+              detail: { reaction: '皮疹' },
+            }),
+          },
+        };
+        yield {
+          type: 'tool_call' as const,
+          call: {
+            id: 'call_3',
+            name: 'propose_profile_item',
+            arguments: JSON.stringify({
+              item_type: 3,
+              name: '氨氯地平',
+              detail: { dose: '5mg', frequency: '每日一次' },
+            }),
+          },
+        };
+        yield {
+          type: 'done' as const,
+          usage: { model: 'test-model', promptTokens: 20, completionTokens: 8 },
+        };
+      },
+    });
+
+    const events = await collect(
+      h.service.streamReply({
+        userId: 9n,
+        conversation: { id: 10n, memberId: 5n },
+        content: '我最近血糖 6.1，还一直吃氨氯地平',
+      }),
+    );
+
+    const done = events.at(-1);
+    expect(done.assistantMessage.quickRecordCards).toHaveLength(1);
+    expect(done.assistantMessage.quickRecordCards[0]).toMatchObject({
+      recordType: 4,
+      dailyKind: 'glu',
+      items: [{ code: 'GLU', name: '空腹血糖', value: '6.1', unit: 'mmol/L' }],
+    });
+    // 档案里已有的青霉素不重复提议
+    expect(done.assistantMessage.profileProposals).toHaveLength(1);
+    expect(done.assistantMessage.profileProposals[0]).toMatchObject({
+      itemType: 3,
+      name: '氨氯地平',
+      detail: { dose: '5mg', frequency: '每日一次' },
+      status: 'pending',
+    });
+    expect(h.prisma.message.create).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        data: expect.objectContaining({
+          role: 2,
+          content: '血糖可以记录一下。',
+          meta: expect.objectContaining({
+            quickRecordCards: [expect.objectContaining({ recordType: 4 })],
+            profileProposals: [expect.objectContaining({ name: '氨氯地平' })],
+          }) as unknown,
+        }) as unknown,
+      }),
+    );
+  });
+
+  it('模型只返回工具调用无文本时使用安全兜底文案并正常落库', async () => {
+    const h = makeHarness({
+      stream: async function* () {
+        yield {
+          type: 'tool_call' as const,
+          call: {
+            id: 'call_1',
+            name: 'show_quick_record_card',
+            arguments: JSON.stringify({
+              record_type: 4,
+              daily_kind: 'bp',
+              items: [{ name: '血压', value: '150/90' }],
+            }),
+          },
+        };
+        yield {
+          type: 'done' as const,
+          usage: { model: 'test-model', promptTokens: 12, completionTokens: 4 },
+        };
+      },
+    });
+
+    const events = await collect(
+      h.service.streamReply({
+        userId: 9n,
+        conversation: { id: 10n, memberId: 5n },
+        content: '我刚量了血压 150/90',
+      }),
+    );
+
+    const deltas = events
+      .filter((event) => event.type === 'delta')
+      .map((event) => event.content as string)
+      .join('');
+    expect(deltas).toBe('已为你生成快捷记录卡片，点击卡片即可预填记录。');
+    const done = events.at(-1);
+    expect(done.assistantMessage.content).toBe(deltas);
+    expect(done.assistantMessage.quickRecordCards).toHaveLength(1);
+    expect(done.assistantMessage.quickRecordCards[0].items).toEqual([
+      { code: 'SBP', name: '收缩压', value: '150', unit: 'mmHg' },
+      { code: 'DBP', name: '舒张压', value: '90', unit: 'mmHg' },
+    ]);
+  });
+
+  it('工具参数非法时丢弃且不影响正常文本回答', async () => {
+    const h = makeHarness({
+      stream: async function* () {
+        yield { type: 'delta' as const, content: '好的。' };
+        yield {
+          type: 'tool_call' as const,
+          call: {
+            id: 'call_bad',
+            name: 'show_quick_record_card',
+            arguments: '{bad json',
+          },
+        };
+        yield {
+          type: 'done' as const,
+          usage: { model: 'test-model', promptTokens: 5, completionTokens: 2 },
+        };
+      },
+    });
+
+    const events = await collect(
+      h.service.streamReply({
+        userId: 9n,
+        conversation: { id: 10n, memberId: 5n },
+        content: '你好',
+      }),
+    );
+
+    const done = events.at(-1);
+    expect(done.assistantMessage.content).toBe('好的。');
+    expect(done.assistantMessage.quickRecordCards).toBeUndefined();
+    const assistantCreate = h.prisma.message.create.mock.calls[1]?.[0] as {
+      data: Record<string, unknown>;
+    };
+    expect(assistantCreate.data).not.toHaveProperty('meta');
   });
 
   it('assertAvailable 透传 provider 配置检查', () => {

@@ -24,6 +24,9 @@ describe('PromptTemplates', () => {
     expect(prompt).toContain('12356');
     expect(prompt).toContain('不给具体药物剂量');
     expect(prompt).toContain('不做健康判断');
+    expect(prompt).toContain('show_quick_record_card');
+    expect(prompt).toContain('propose_profile_item');
+    expect(prompt).toContain('必须经用户确认后才会写入');
     expect(BANNED.test(prompt)).toBe(false);
   });
 

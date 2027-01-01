@@ -19,6 +19,8 @@ export interface MemberContext {
   age: number | null;
   ageGroup: AgeGroup;
   summary: string;
+  /** 现有健康档案项简要列表（用于对话中提议“记入档案”时去重） */
+  profileItems?: Array<{ type: number; name: string }>;
 }
 
 export const MAX_PROFILE_SUMMARY_CHARS = 800;
@@ -28,6 +30,7 @@ interface CachedContext {
   age: number | null;
   ageGroup: AgeGroup;
   summary: string;
+  profileItems?: Array<{ type: number; name: string }>;
 }
 
 interface HealthItemLike {
@@ -157,6 +160,10 @@ export class ContextBuilder {
       age,
       ageGroup,
       summary,
+      profileItems: healthItems.map((item) => ({
+        type: item.type,
+        name: item.name,
+      })),
     };
     await this.writeCache(memberId, context);
     return { memberId, ...context };
@@ -180,6 +187,15 @@ export class ContextBuilder {
           age: parsed.age,
           ageGroup: parsed.ageGroup,
           summary: parsed.summary,
+          profileItems: Array.isArray(parsed.profileItems)
+            ? parsed.profileItems.filter(
+                (item): item is { type: number; name: string } =>
+                  !!item &&
+                  typeof item === 'object' &&
+                  typeof (item as { type?: unknown }).type === 'number' &&
+                  typeof (item as { name?: unknown }).name === 'string',
+              )
+            : undefined,
         };
       }
       return null;

@@ -4,6 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   toPublicConversation,
@@ -11,12 +12,18 @@ import {
   type PublicConversation,
   type PublicMessage,
 } from '../conversations/conversation-mappers.js';
+import {
+  CHAT_TOOL_DEFINITIONS,
+  parseChatToolCalls,
+  type MessageMeta,
+} from './chat-tools.js';
 import { ContextBuilder } from './context-builder.js';
 import { PromptTemplates } from './prompt-templates.js';
 import {
   LLM_PROVIDER,
   type LlmMessage,
   type LlmProvider,
+  type LlmToolCall,
   type LlmUsage,
 } from './provider/llm-provider.interface.js';
 import { IntentClassifier } from './safety/intent-classifier.js';
@@ -52,6 +59,7 @@ interface SaveExchangeInput {
   promptTokens: number | null;
   completionTokens: number | null;
   latencyMs: number | null;
+  meta?: MessageMeta | null;
 }
 
 const MAX_CONTEXT_HISTORY = 20; // 最近 10 轮（用户 + 助手各 10 条）
@@ -183,9 +191,12 @@ export class ChatService {
       promptTokens: 0,
       completionTokens: 0,
     };
+    const toolCalls: LlmToolCall[] = [];
     for await (const chunk of this.provider.chatStream(messages, {
       temperature: 0.2,
       maxTokens: 800,
+      tools: CHAT_TOOL_DEFINITIONS,
+      toolChoice: 'auto',
     })) {
       if (chunk.type === 'delta') {
         const safeChunk = outputStream.push(chunk.content);
@@ -193,6 +204,8 @@ export class ChatService {
           fullContent += safeChunk;
           yield { type: 'delta', content: safeChunk };
         }
+      } else if (chunk.type === 'tool_call') {
+        toolCalls.push(chunk.call);
       } else {
         usage = chunk.usage;
       }
@@ -202,8 +215,34 @@ export class ChatService {
       fullContent += tail;
       yield { type: 'delta', content: tail };
     }
+
+    // 结构化卡片与档案提议：参数经服务端校验与去重，输出过滤不影响工具参数
+    const cards = parseChatToolCalls(toolCalls, memberContext.profileItems ?? []);
+    const meta: MessageMeta = {};
+    if (cards.quickRecordCards.length > 0) {
+      meta.quickRecordCards = cards.quickRecordCards;
+    }
+    if (cards.profileProposals.length > 0) {
+      meta.profileProposals = cards.profileProposals;
+    }
+    const hasMeta =
+      meta.quickRecordCards !== undefined ||
+      meta.profileProposals !== undefined;
+
     if (fullContent.trim().length === 0) {
-      throw new Error('LLM_EMPTY_RESPONSE');
+      if (hasMeta) {
+        // 模型只返回了工具调用时的安全兜底文案
+        const fallback =
+          meta.quickRecordCards && meta.profileProposals
+            ? '已为你生成快捷记录卡片和档案提议，确认后才会写入档案。'
+            : meta.quickRecordCards
+              ? '已为你生成快捷记录卡片，点击卡片即可预填记录。'
+              : '已为你生成档案提议，确认后才会记入档案。';
+        fullContent = fallback;
+        yield { type: 'delta', content: fallback };
+      } else {
+        throw new Error('LLM_EMPTY_RESPONSE');
+      }
     }
     const latencyMs = Math.max(0, Date.now() - startedAt);
 
@@ -220,6 +259,7 @@ export class ChatService {
       promptTokens: usage.promptTokens,
       completionTokens: usage.completionTokens,
       latencyMs,
+      meta: hasMeta ? meta : null,
     });
     this.logger.log(
       `AI 问答完成 intent=${intent.intent} model=${usage.model} redFlagHit=${redFlagHit} promptTokens=${usage.promptTokens} completionTokens=${usage.completionTokens} latencyMs=${latencyMs}`,
@@ -275,6 +315,9 @@ export class ChatService {
           completionTokens: input.completionTokens,
           latencyMs: input.latencyMs,
           redFlagHit: input.redFlagHit,
+          ...(input.meta
+            ? { meta: input.meta as unknown as Prisma.InputJsonValue }
+            : {}),
         },
       });
       const title =
