@@ -62,6 +62,16 @@ class HomePage extends ConsumerWidget {
             ),
           ),
           Card(
+            child: ListTile(
+              key: const Key('home_family_entry'),
+              leading: const Icon(Icons.family_restroom_outlined),
+              title: const Text('家庭管理'),
+              subtitle: const Text('邀请家人 · 加入家庭 · 账号与角色'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/family'),
+            ),
+          ),
+          Card(
             child: SwitchListTile(
               key: const Key('home_elder_mode_switch'),
               secondary: const Icon(Icons.accessibility_new),

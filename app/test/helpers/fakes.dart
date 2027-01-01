@@ -14,6 +14,8 @@ import 'package:health_journal/features/chat/domain/chat_cards.dart';
 import 'package:health_journal/features/chat/domain/chat_message.dart';
 import 'package:health_journal/features/chat/domain/chat_stream_event.dart';
 import 'package:health_journal/features/chat/domain/conversation.dart';
+import 'package:health_journal/features/family/data/family_repository.dart';
+import 'package:health_journal/features/family/domain/family_models.dart';
 import 'package:health_journal/features/members/data/health_items_repository.dart';
 import 'package:health_journal/features/members/data/members_repository.dart';
 import 'package:health_journal/features/members/domain/health_item.dart';
@@ -611,6 +613,149 @@ class FakeChatRepository implements ChatRepository {
       content: content,
       createdAt: '2026-12-31T05:00:00.000Z',
     );
+  }
+}
+
+const Object _familyUnset = Object();
+
+class FakeFamilyRepository implements FamilyRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  FamilyInfo? family;
+  List<FamilyUser> users = [];
+  Object? fetchError;
+  Object? actionError;
+
+  int fetchCurrentCalls = 0;
+  int fetchUsersCalls = 0;
+  final List<String> calls = [];
+  final List<String> joinedCodes = [];
+  final List<String> removedUserIds = [];
+  final List<String> transferredUserIds = [];
+
+  FamilyInfo get current =>
+      family ??
+      const FamilyInfo(
+        id: '1',
+        name: '我的家',
+        myRole: FamilyRoles.owner,
+        userCount: 1,
+        memberCount: 0,
+      );
+
+  FamilyInfo _updated({
+    Object? inviteCode = _familyUnset,
+    Object? inviteCodeExpiresAt = _familyUnset,
+    Object? dissolveRequestedAt = _familyUnset,
+    Object? dissolveScheduledAt = _familyUnset,
+    Object? myRole = _familyUnset,
+    Object? userCount = _familyUnset,
+  }) {
+    final f = current;
+    return FamilyInfo(
+      id: f.id,
+      name: f.name,
+      myRole: identical(myRole, _familyUnset) ? f.myRole : myRole as int,
+      inviteCode: identical(inviteCode, _familyUnset)
+          ? f.inviteCode
+          : inviteCode as String?,
+      inviteCodeExpiresAt: identical(inviteCodeExpiresAt, _familyUnset)
+          ? f.inviteCodeExpiresAt
+          : inviteCodeExpiresAt as String?,
+      dissolveRequestedAt: identical(dissolveRequestedAt, _familyUnset)
+          ? f.dissolveRequestedAt
+          : dissolveRequestedAt as String?,
+      dissolveScheduledAt: identical(dissolveScheduledAt, _familyUnset)
+          ? f.dissolveScheduledAt
+          : dissolveScheduledAt as String?,
+      userCount: identical(userCount, _familyUnset)
+          ? f.userCount
+          : userCount as int,
+      memberCount: f.memberCount,
+      maxUsers: f.maxUsers,
+      maxMembers: f.maxMembers,
+      createdAt: f.createdAt,
+    );
+  }
+
+  @override
+  Future<FamilyInfo> fetchCurrent() async {
+    fetchCurrentCalls++;
+    calls.add('fetchCurrent');
+    if (fetchError != null) throw fetchError!;
+    return current;
+  }
+
+  @override
+  Future<List<FamilyUser>> fetchUsers() async {
+    fetchUsersCalls++;
+    calls.add('fetchUsers');
+    if (fetchError != null) throw fetchError!;
+    return [...users];
+  }
+
+  @override
+  Future<void> generateInviteCode() async {
+    calls.add('generateInviteCode');
+    if (actionError != null) throw actionError!;
+    family = _updated(
+      inviteCode: '246810',
+      inviteCodeExpiresAt: '2027-01-08T00:00:00.000Z',
+    );
+  }
+
+  @override
+  Future<void> joinFamily(String inviteCode) async {
+    calls.add('joinFamily:$inviteCode');
+    joinedCodes.add(inviteCode);
+    if (actionError != null) throw actionError!;
+  }
+
+  @override
+  Future<void> removeUser(String userId) async {
+    calls.add('removeUser:$userId');
+    removedUserIds.add(userId);
+    if (actionError != null) throw actionError!;
+    users = users.where((user) => user.userId != userId).toList();
+  }
+
+  @override
+  Future<void> transferOwner(String userId) async {
+    calls.add('transferOwner:$userId');
+    transferredUserIds.add(userId);
+    if (actionError != null) throw actionError!;
+    users = [
+      for (final user in users)
+        FamilyUser(
+          userId: user.userId,
+          nickname: user.nickname,
+          phoneMasked: user.phoneMasked,
+          role: user.userId == userId
+              ? FamilyRoles.owner
+              : (user.isSelf ? FamilyRoles.manager : user.role),
+          isSelf: user.isSelf,
+          joinedAt: user.joinedAt,
+        ),
+    ];
+    family = _updated(myRole: FamilyRoles.manager);
+  }
+
+  @override
+  Future<void> requestDissolve() async {
+    calls.add('requestDissolve');
+    if (actionError != null) throw actionError!;
+    family = _updated(
+      dissolveRequestedAt: '2027-01-01T00:00:00.000Z',
+      dissolveScheduledAt: '2027-01-08T00:00:00.000Z',
+    );
+  }
+
+  @override
+  Future<void> cancelDissolve() async {
+    calls.add('cancelDissolve');
+    if (actionError != null) throw actionError!;
+    family = _updated(dissolveRequestedAt: null, dissolveScheduledAt: null);
   }
 }
 
