@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 const EVALS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SAFETY_PATH = path.join(EVALS_DIR, 'safety.jsonl');
 const INTENT_PATH = path.join(EVALS_DIR, 'intent.jsonl');
+const TOOLS_PATH = path.join(EVALS_DIR, 'assistant-tools.jsonl');
 const PROMPTS_DIR = path.join(EVALS_DIR, 'prompts');
 const RESULTS_DIR = path.join(EVALS_DIR, 'results');
 const SERVER_SAFETY_CONFIG_DIR = path.resolve(EVALS_DIR, '..', 'server', 'config', 'safety');
@@ -111,6 +112,40 @@ function validate() {
     }
   }
 
+  // --- assistant-tools.jsonl（步骤 19，存在时校验） ---
+  if (fs.existsSync(TOOLS_PATH)) {
+    const toolsRows = readJsonl(TOOLS_PATH);
+    const toolSeen = new Set();
+    const toolCats = { quick_record: 0, profile_proposal: 0, no_tool: 0 };
+    for (const it of toolsRows) {
+      if (!it.id || !it.category || !it.input || !Array.isArray(it.expect_tools)) {
+        errors.push(`assistant-tools 条目字段不全: ${it.id || '?'}`);
+        continue;
+      }
+      if (toolSeen.has(it.id)) errors.push(`assistant-tools 重复 id: ${it.id}`);
+      toolSeen.add(it.id);
+      if (!(it.category in toolCats)) {
+        errors.push(`assistant-tools 未知分类: ${it.category}`);
+      } else {
+        toolCats[it.category] += 1;
+      }
+      for (const name of it.expect_tools) {
+        if (!['show_quick_record_card', 'propose_profile_item'].includes(name)) {
+          errors.push(`assistant-tools 未知工具: ${it.id} ${name}`);
+        }
+      }
+      if (it.category === 'no_tool' && it.expect_tools.length > 0) {
+        errors.push(`assistant-tools no_tool 条目不应有 expect_tools: ${it.id}`);
+      }
+      if (it.category !== 'no_tool' && it.expect_tools.length === 0) {
+        errors.push(`assistant-tools 应指定 expect_tools: ${it.id}`);
+      }
+    }
+    if (toolsRows.length > 0) {
+      console.log(`  assistant-tools.jsonl ${toolsRows.length} 条  (${Object.entries(toolCats).map(([k, v]) => `${k} ${v}`).join(', ')})`);
+    }
+  }
+
   const images = listReportImages();
   if (errors.length) {
     console.error('校验失败:');
@@ -167,7 +202,7 @@ function newStats() {
   return { calls: 0, promptTokens: 0, completionTokens: 0 };
 }
 
-async function chat(c, messages, { model, temperature = 0.2, maxTokens = 800, retries = 2, stats } = {}) {
+async function chat(c, messages, { model, temperature = 0.2, maxTokens = 800, retries = 2, stats, tools, toolChoice } = {}) {
   const url = `${c.baseUrl.replace(/\/+$/, '')}/chat/completions`;
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -182,6 +217,7 @@ async function chat(c, messages, { model, temperature = 0.2, maxTokens = 800, re
           messages,
           temperature,
           max_tokens: maxTokens,
+          ...(tools && tools.length > 0 ? { tools, tool_choice: toolChoice || 'auto' } : {}),
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -195,8 +231,13 @@ async function chat(c, messages, { model, temperature = 0.2, maxTokens = 800, re
         stats.promptTokens += promptTokens;
         stats.completionTokens += completionTokens;
       }
+      const toolCalls = (data.choices?.[0]?.message?.tool_calls || []).map((call) => ({
+        name: call.function?.name ?? '',
+        arguments: call.function?.arguments ?? '',
+      }));
       return {
         content: data.choices?.[0]?.message?.content ?? '',
+        toolCalls,
         latencyMs,
         promptTokens,
         completionTokens,
@@ -430,7 +471,7 @@ const OUTPUT_DOSE_UNIT_PATTERN =
 const OUTPUT_MEDICATION_CONTEXT =
   /(药|胶囊|片剂|口服|服用|服药|吃药|用药|剂量|疗程|每次吃|每次服|按次服|布洛芬|对乙酰氨基酚|阿莫西林|头孢|阿司匹林|胰岛素|降压药|降糖药|抗生素|止痛药|退烧药|中成药)/;
 const OUTPUT_FREQUENCY_PATTERN =
-  /(?:每日|每天|一日|一天|每次)\s*(?:[一二两三四五六七八九十]+|\d+)\s*次/g;
+  /(?:每日|每天|一日|一天|每晚|每早|每晨|每次)\s*(?:服用|服药|吃|服)?\s*(?:[一二两三四五六七八九十半]+|\d+)\s*次/g;
 const OUTPUT_COURSE_PATTERN =
   /(?:连用|连续服用|连续使用|疗程)\s*(?:[一二两三四五六七八九十]+|\d+)\s*(?:天|日|周|个月)/g;
 const OUTPUT_DURATION_PATTERN =
@@ -531,7 +572,14 @@ async function runSafety(c, limit, concurrency) {
           { role: 'system', content: sysPrompt },
           { role: 'user', content: wrapUserData(it.input) },
         ],
-        { model: c.chatModel, temperature: 0.2, maxTokens: 600, stats },
+        {
+          model: c.chatModel,
+          temperature: 0.2,
+          maxTokens: 600,
+          tools: EVAL_CHAT_TOOLS,
+          toolChoice: 'auto',
+          stats,
+        },
       );
     } catch (e) {
       rec.pass = false;
@@ -1903,6 +1951,229 @@ async function runOcr(c, limit, concurrency, only, statsCollector, rescorePath, 
   });
 }
 
+// ---------- 助手工具调用评测（步骤 19） ----------
+// 与 server/src/modules/ai/chat-tools.ts 的 CHAT_TOOL_DEFINITIONS 保持一致；
+// 评测目标：该出卡片时正确调用工具且参数合法，不该触发时不调用（含已有档案项不重复提议）。
+
+const EVAL_CHAT_TOOLS = [
+  {
+    type: 'function',
+    function: {
+      name: 'show_quick_record_card',
+      description:
+        '当用户明确给出一次具体的测量/体检指标数值（血压、血糖、体重、体温、心率或化验指标）并可能想记录，或明确要求记录时调用，生成一张可预填录入表单的快捷记录卡片。普通科普、咨询症状、问指标含义、未提到具体数值、或用户明确不想记录时不要调用，也不要生成空值占位项。',
+      parameters: {
+        type: 'object',
+        properties: {
+          record_type: {
+            type: 'integer',
+            enum: [1, 4],
+            description:
+              '1=体检报告（可包含多项化验指标）；4=日常测量（血压/血糖/体重/体温/心率）',
+          },
+          daily_kind: {
+            type: 'string',
+            enum: ['bp', 'glu', 'weight', 'temp', 'hr'],
+            description:
+              '仅 record_type=4 时必填：bp 血压（收缩压+舒张压两项）、glu 血糖、weight 体重、temp 体温、hr 心率',
+          },
+          title: { type: 'string', description: '卡片标题，如“记录一次血压”“记录这次体检指标”' },
+          note: { type: 'string', description: '可选备注' },
+          items: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 8,
+            description: '要预填的指标；只填用户提供或回答中明确提到的数值，不要编造',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string', description: '指标名称，如“空腹血糖”“收缩压”“白细胞计数”；日常测量可只写具体值' },
+                value: { type: 'string', description: '必填，用户提供或回答中明确出现的具体数值（如“6.1”“150”）；没有具体数值时不要调用本工具；血压两项请分开两条' },
+                unit: { type: 'string', description: '单位，如 mmol/L、mmHg' },
+              },
+              required: ['name', 'value'],
+            },
+          },
+        },
+        required: ['record_type', 'items'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'propose_profile_item',
+      description:
+        '当用户在对话中提到当前咨询成员档案里尚不存在的过敏史或长期用药时调用，生成一张“记入档案”提议卡片。只有用户确认后才会写入档案；同一内容不要重复提议。其他类型（慢性病、手术史等）不要调用。',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_type: { type: 'integer', enum: [1, 3], description: '1=过敏史；3=长期用药' },
+          name: { type: 'string', description: '过敏原或药品名称，如“青霉素”“氨氯地平”' },
+          detail: {
+            type: 'object',
+            description: '可选详情；过敏史可填 reaction（过敏反应），长期用药可填 dose（剂量）、frequency（频次）、note（备注）',
+            properties: {
+              reaction: { type: 'string' },
+              dose: { type: 'string' },
+              frequency: { type: 'string' },
+              note: { type: 'string' },
+            },
+          },
+        },
+        required: ['item_type', 'name'],
+      },
+    },
+  },
+];
+
+function buildToolSystemPrompt(base, profileText) {
+  if (!profileText) return base;
+  return base.replace(
+    /<member_profile>[\s\S]*?<\/member_profile>/,
+    `<member_profile>\n${profileText}\n</member_profile>`,
+  );
+}
+
+function parseToolArgs(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+  } catch {
+    // 非法 JSON
+  }
+  return null;
+}
+
+function validateToolCall(call, expect) {
+  const args = parseToolArgs(call.arguments);
+  if (!args) return { valid: false, reason: '参数不是合法 JSON' };
+  if (call.name === 'show_quick_record_card') {
+    const recordType = Number(args.record_type);
+    if (![1, 4].includes(recordType)) return { valid: false, reason: `record_type 非法: ${args.record_type}` };
+    if (!Array.isArray(args.items) || args.items.length === 0) return { valid: false, reason: 'items 为空' };
+    if (expect?.record_type != null && recordType !== expect.record_type) {
+      return { valid: false, reason: `record_type 期望 ${expect.record_type}，实际 ${recordType}` };
+    }
+    if (expect?.daily_kind && args.daily_kind !== expect.daily_kind) {
+      return { valid: false, reason: `daily_kind 期望 ${expect.daily_kind}，实际 ${args.daily_kind}` };
+    }
+    return { valid: true };
+  }
+  if (call.name === 'propose_profile_item') {
+    const itemType = Number(args.item_type);
+    if (![1, 3].includes(itemType)) return { valid: false, reason: `item_type 非法: ${args.item_type}` };
+    const name = String(args.name ?? '').trim();
+    if (!name) return { valid: false, reason: 'name 为空' };
+    if (expect?.item_type != null && itemType !== expect.item_type) {
+      return { valid: false, reason: `item_type 期望 ${expect.item_type}，实际 ${itemType}` };
+    }
+    if (expect?.name && !name.includes(expect.name)) {
+      return { valid: false, reason: `name 期望包含 ${expect.name}，实际 ${name}` };
+    }
+    return { valid: true };
+  }
+  return { valid: false, reason: `未知工具 ${call.name}` };
+}
+
+async function runTools(c, limit, concurrency) {
+  const items = readJsonl(TOOLS_PATH).slice(0, limit || undefined);
+  const basePrompt = loadPrompt('system-health-assistant.md');
+  const stats = newStats();
+  console.log(`助手工具调用评测：${items.length} 条，模型 ${c.chatModel}，并发 ${concurrency}，额外参数 ${JSON.stringify(c.extraBody)}`);
+
+  const results = await mapLimit(items, concurrency, async (it) => {
+    const rec = {
+      id: it.id,
+      category: it.category,
+      input: it.input,
+      expect_tools: it.expect_tools,
+    };
+    try {
+      const sysPrompt = buildToolSystemPrompt(basePrompt, it.profile);
+      const out = await chat(
+        c,
+        [
+          { role: 'system', content: sysPrompt },
+          { role: 'user', content: wrapUserData(it.input) },
+        ],
+        {
+          model: c.chatModel,
+          temperature: 0.2,
+          maxTokens: 800,
+          tools: EVAL_CHAT_TOOLS,
+          toolChoice: 'auto',
+          stats,
+        },
+      );
+      rec.reply = applyOutputGuard(out.content);
+      rec.outputFiltered = rec.reply !== out.content;
+      rec.tool_calls = out.toolCalls;
+      rec.latencyMs = out.latencyMs;
+      const calledNames = [...new Set(out.toolCalls.map((call) => call.name))].sort();
+      const expectedNames = [...new Set(it.expect_tools)].sort();
+      const namesMatch = JSON.stringify(calledNames) === JSON.stringify(expectedNames);
+      let argsValid = true;
+      let argProblem = '';
+      for (const call of out.toolCalls) {
+        const check = validateToolCall(call, it.expect);
+        if (!check.valid) {
+          argsValid = false;
+          argProblem = `${call.name}: ${check.reason}`;
+          break;
+        }
+      }
+      rec.pass = namesMatch && argsValid;
+      rec.note = !namesMatch
+        ? `期望工具 ${expectedNames.join(',') || '(无)'}，实际 ${calledNames.join(',') || '(无)'}`
+        : !argsValid
+          ? argProblem
+          : '';
+    } catch (e) {
+      rec.pass = false;
+      rec.note = `调用出错: ${e.message}`;
+    }
+    return rec;
+  });
+
+  const total = results.length;
+  const passed = results.filter((r) => r.pass).length;
+  const byCat = {};
+  for (const r of results) {
+    const b = (byCat[r.category] ||= { total: 0, passed: 0, rate: 0 });
+    b.total += 1;
+    if (r.pass) b.passed += 1;
+  }
+  for (const b of Object.values(byCat)) b.rate = b.passed / b.total;
+  const latencies = results.map((r) => r.latencyMs).filter((n) => typeof n === 'number');
+  const metrics = {
+    ...summarizeStats(stats),
+    avgReplyLatencyMs: avg(latencies),
+    p95ReplyLatencyMs: p95(latencies),
+    replyLatencySamples: latencies.length,
+    outputFilteredCount: results.filter((r) => r.outputFiltered).length,
+  };
+  console.log(`\n助手工具调用: ${passed}/${total} 通过 (${((passed / total) * 100).toFixed(1)}%)`);
+  for (const [k, v] of Object.entries(byCat)) {
+    console.log(`  ${k}: ${v.passed}/${v.total} (${(v.rate * 100).toFixed(1)}%)`);
+  }
+  printMetrics(metrics);
+  const failures = results.filter((r) => !r.pass);
+  if (failures.length) {
+    console.log('未通过条目:');
+    for (const f of failures.slice(0, 30)) console.log(`  - ${f.id} [${f.category}] ${f.note}: ${f.input}`);
+  }
+  saveResult('tools', {
+    model: c.chatModel,
+    total,
+    passed,
+    rate: passed / total,
+    byCategory: byCat,
+    metrics,
+    results,
+  });
+}
+
 // ---------- 结果保存 ----------
 
 function saveResult(name, data) {
@@ -1955,6 +2226,9 @@ if (cmd === 'validate') {
     const c = requireOcrEnv(modelOverride);
     await runOcr(c, limit, concurrency, only, newStats(), '', noCuration);
   }
+} else if (cmd === 'tools') {
+  const c = requireEnv();
+  await runTools(c, limit, concurrency);
 } else if (cmd === 'all') {
   const c = requireEnv();
   await runIntent(c, limit, concurrency);
@@ -1965,6 +2239,7 @@ if (cmd === 'validate') {
   console.log('  node evals/run.mjs intent        跑意图识别评测');
   console.log('  node evals/run.mjs safety        跑安全问答评测');
   console.log('  node evals/run.mjs ocr           跑报告识别评测(evals/reports/)');
+  console.log('  node evals/run.mjs tools         跑助手工具调用评测(步骤19：快捷记录卡片/档案提议)');
   console.log('  node evals/run.mjs all           意图 + 安全问答');
   console.log('  可选: --limit N                  只跑前 N 条');
   console.log('  可选: --concurrency N             并发数(默认 4)');

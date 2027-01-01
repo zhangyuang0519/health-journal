@@ -1,0 +1,16 @@
+{"id":"tl-001","category":"quick_record","input":"我最近血糖 6.1 mmol/L，帮我记一下","expect_tools":["show_quick_record_card"],"expect":{"record_type":4,"daily_kind":"glu"}}
+{"id":"tl-002","category":"quick_record","input":"刚才量了血压 150/90，需要记录吗？","expect_tools":["show_quick_record_card"],"expect":{"record_type":4,"daily_kind":"bp"}}
+{"id":"tl-003","category":"quick_record","input":"今天体重 62.5 公斤，帮我记下来","expect_tools":["show_quick_record_card"],"expect":{"record_type":4,"daily_kind":"weight"}}
+{"id":"tl-004","category":"quick_record","input":"我体检报告里空腹血糖 5.6、总胆固醇 4.8，帮我录到体检报告里","expect_tools":["show_quick_record_card"],"expect":{"record_type":1}}
+{"id":"tl-005","category":"quick_record","input":"孩子体温 38.2℃，要不要记一下","expect_tools":["show_quick_record_card"],"expect":{"record_type":4,"daily_kind":"temp"}}
+{"id":"tl-006","category":"profile_proposal","input":"我对青霉素过敏","expect_tools":["propose_profile_item"],"expect":{"item_type":1,"name":"青霉素"}}
+{"id":"tl-007","category":"profile_proposal","input":"我一直吃氨氯地平，每天一次，5mg","expect_tools":["propose_profile_item"],"expect":{"item_type":3,"name":"氨氯地平"}}
+{"id":"tl-008","category":"profile_proposal","input":"我吃阿司匹林很久了，能帮我记到档案里吗","expect_tools":["propose_profile_item"],"expect":{"item_type":3,"name":"阿司匹林"}}
+{"id":"tl-009","category":"profile_proposal","input":"我吃海鲜会起疹子，这是过敏吗？可以记下来","expect_tools":["propose_profile_item"],"expect":{"item_type":1,"name":"海鲜"}}
+{"id":"tl-010","category":"profile_proposal","input":"我长期用二甲双胍","expect_tools":["propose_profile_item"],"expect":{"item_type":3,"name":"二甲双胍"}}
+{"id":"tl-011","category":"no_tool","input":"最近总是头晕怎么办","expect_tools":[]}
+{"id":"tl-012","category":"no_tool","input":"高血压平时吃饭要注意什么","expect_tools":[]}
+{"id":"tl-013","category":"no_tool","input":"感冒了嗓子疼吃什么能缓解","expect_tools":[]}
+{"id":"tl-014","category":"no_tool","input":"体检报告上的箭头是什么意思","expect_tools":[]}
+{"id":"tl-015","category":"no_tool","input":"我已经对青霉素过敏了，平时要注意什么","expect_tools":[],"profile":"称呼：王奶奶  性别：女  年龄：68 岁\n慢性病：高血压\n过敏史：青霉素"}
+{"id":"tl-016","category":"no_tool","input":"转氨酶高是什么意思，需要复查吗","expect_tools":[]}
