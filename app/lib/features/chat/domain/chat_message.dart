@@ -1,3 +1,5 @@
+import 'chat_cards.dart';
+
 /// 会话消息（role：1 用户 / 2 助手）。
 class ChatMessage {
   const ChatMessage({
@@ -13,6 +15,8 @@ class ChatMessage {
     this.latencyMs,
     this.redFlagHit = false,
     this.quickReplies = const <String>[],
+    this.quickRecordCards = const <QuickRecordCard>[],
+    this.profileProposals = const <ProfileProposal>[],
   });
 
   final String id;
@@ -29,6 +33,12 @@ class ChatMessage {
 
   /// 偏题固定话术（当日第 4 次起）附带的健康问题快捷卡片
   final List<String> quickReplies;
+
+  /// 步骤 19：AI 回答附带的快捷记录卡片
+  final List<QuickRecordCard> quickRecordCards;
+
+  /// 步骤 19：AI 提议“记入档案”的待确认项
+  final List<ProfileProposal> profileProposals;
 
   bool get isUser => role == 1;
   bool get isAssistant => role == 2;
@@ -50,5 +60,27 @@ class ChatMessage {
                     ?.whereType<String>()
                     .toList(growable: false) ??
                 const <String>[],
+        quickRecordCards: _parseQuickRecordCards(json['quickRecordCards']),
+        profileProposals: _parseProfileProposals(json['profileProposals']),
       );
+}
+
+List<QuickRecordCard> _parseQuickRecordCards(Object? raw) {
+  if (raw is! List) return const <QuickRecordCard>[];
+  return raw
+      .whereType<Map>()
+      .map((item) => QuickRecordCard.fromJson(Map<String, dynamic>.from(item)))
+      .where((card) => card.id.isNotEmpty && card.items.isNotEmpty)
+      .toList(growable: false);
+}
+
+List<ProfileProposal> _parseProfileProposals(Object? raw) {
+  if (raw is! List) return const <ProfileProposal>[];
+  return raw
+      .whereType<Map>()
+      .map(
+        (item) => ProfileProposal.fromJson(Map<String, dynamic>.from(item)),
+      )
+      .where((proposal) => proposal.id.isNotEmpty)
+      .toList(growable: false);
 }

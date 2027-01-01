@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_journal/core/network/api_exception.dart';
 import 'package:health_journal/features/chat/application/chat_controller.dart';
+import 'package:health_journal/features/chat/domain/chat_cards.dart';
 import 'package:health_journal/features/chat/domain/chat_message.dart';
 import 'package:health_journal/features/chat/domain/chat_stream_event.dart';
 import 'package:health_journal/features/chat/domain/conversation.dart';
@@ -342,6 +343,81 @@ void main() {
       expect(
         await controller.deleteConversation('10'),
         '网络连接失败，请检查网络后重试',
+      );
+    });
+
+    test('confirm/dismissProfileProposal 更新对应消息的提议状态，失败返回错误', () async {
+      final repo = FakeChatRepository()
+        ..seedConversation(conv('10', 'm1'), [
+          const ChatMessage(id: '1', role: 1, content: '我对青霉素过敏'),
+          const ChatMessage(
+            id: '2',
+            role: 2,
+            content: '已准备档案提议',
+            profileProposals: [
+              ProfileProposal(
+                id: 'prop_1',
+                itemType: 1,
+                name: '青霉素',
+                detail: {'reaction': '皮疹'},
+              ),
+              ProfileProposal(
+                id: 'prop_2',
+                itemType: 3,
+                name: '氨氯地平',
+              ),
+            ],
+          ),
+        ]);
+      final controller = ChatController(
+        repository: repo,
+        memberId: 'm1',
+        autoLoad: false,
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+
+      final confirmError = await controller.confirmProfileProposal('2', 0);
+      expect(confirmError, isNull);
+      expect(repo.confirmProposalCalls.single, {
+        'conversationId': '10',
+        'messageId': '2',
+        'index': 0,
+      });
+      expect(
+        controller.state.messages[1].profileProposals[0].isConfirmed,
+        isTrue,
+      );
+      expect(controller.state.messages[1].profileProposals[0].itemId, '500');
+
+      final dismissError = await controller.dismissProfileProposal('2', 1);
+      expect(dismissError, isNull);
+      expect(repo.dismissProposalCalls.single, {
+        'conversationId': '10',
+        'messageId': '2',
+        'index': 1,
+      });
+      expect(
+        controller.state.messages[1].profileProposals[1].isDismissed,
+        isTrue,
+      );
+      expect(
+        controller.state.messages[1].profileProposals[0].isConfirmed,
+        isTrue,
+      );
+
+      repo.confirmProposalError = const ApiException(
+        code: 'PROFILE_PROPOSAL_DISMISSED',
+        message: '该提议已忽略',
+      );
+      expect(
+        await controller.confirmProfileProposal('2', 1),
+        '该提议已忽略',
+      );
+      repo.dismissProposalError = StateError('boom');
+      expect(
+        await controller.dismissProfileProposal('2', 0),
+        '操作失败，请稍后重试',
       );
     });
   });

@@ -10,6 +10,7 @@ import 'package:health_journal/core/storage/token_storage.dart';
 import 'package:health_journal/features/auth/data/auth_repository.dart';
 import 'package:health_journal/features/auth/domain/auth_models.dart';
 import 'package:health_journal/features/chat/data/chat_repository.dart';
+import 'package:health_journal/features/chat/domain/chat_cards.dart';
 import 'package:health_journal/features/chat/domain/chat_message.dart';
 import 'package:health_journal/features/chat/domain/chat_stream_event.dart';
 import 'package:health_journal/features/chat/domain/conversation.dart';
@@ -434,11 +435,15 @@ class FakeChatRepository implements ChatRepository {
   final List<String> createdConversationMembers = [];
   final List<String> deletedConversationIds = [];
   final List<Map<String, String>> streamCalls = [];
+  final List<Map<String, Object>> confirmProposalCalls = [];
+  final List<Map<String, Object>> dismissProposalCalls = [];
 
   Object? fetchConversationsError;
   Object? createConversationError;
   Object? deleteConversationError;
   Object? fetchMessagesError;
+  Object? confirmProposalError;
+  Object? dismissProposalError;
 
   Stream<ChatStreamEvent> Function(String conversationId, String content)?
       onStream;
@@ -492,6 +497,93 @@ class FakeChatRepository implements ChatRepository {
     fetchMessagesCalls.add(conversationId);
     if (fetchMessagesError != null) throw fetchMessagesError!;
     return [...(messagesByConversation[conversationId] ?? const [])];
+  }
+
+  @override
+  Future<ChatMessage> confirmProfileProposal(
+    String conversationId,
+    String messageId,
+    int index,
+  ) async {
+    confirmProposalCalls.add({
+      'conversationId': conversationId,
+      'messageId': messageId,
+      'index': index,
+    });
+    if (confirmProposalError != null) throw confirmProposalError!;
+    return _updateProposal(
+      conversationId,
+      messageId,
+      index,
+      (proposal) => ProfileProposal(
+        id: proposal.id,
+        itemType: proposal.itemType,
+        name: proposal.name,
+        detail: proposal.detail,
+        status: 'confirmed',
+        itemId: '500',
+      ),
+    );
+  }
+
+  @override
+  Future<ChatMessage> dismissProfileProposal(
+    String conversationId,
+    String messageId,
+    int index,
+  ) async {
+    dismissProposalCalls.add({
+      'conversationId': conversationId,
+      'messageId': messageId,
+      'index': index,
+    });
+    if (dismissProposalError != null) throw dismissProposalError!;
+    return _updateProposal(
+      conversationId,
+      messageId,
+      index,
+      (proposal) => ProfileProposal(
+        id: proposal.id,
+        itemType: proposal.itemType,
+        name: proposal.name,
+        detail: proposal.detail,
+        status: 'dismissed',
+        itemId: proposal.itemId,
+      ),
+    );
+  }
+
+  ChatMessage _updateProposal(
+    String conversationId,
+    String messageId,
+    int index,
+    ProfileProposal Function(ProfileProposal proposal) transform,
+  ) {
+    final list = messagesByConversation[conversationId] ?? const [];
+    final target = list.firstWhere((message) => message.id == messageId);
+    final proposals = [...target.profileProposals];
+    proposals[index] = transform(proposals[index]);
+    final updated = ChatMessage(
+      id: target.id,
+      role: target.role,
+      content: target.content,
+      createdAt: target.createdAt,
+      intent: target.intent,
+      isOffTopic: target.isOffTopic,
+      model: target.model,
+      promptTokens: target.promptTokens,
+      completionTokens: target.completionTokens,
+      latencyMs: target.latencyMs,
+      redFlagHit: target.redFlagHit,
+      quickReplies: target.quickReplies,
+      quickRecordCards: target.quickRecordCards,
+      profileProposals: proposals,
+    );
+    messagesByConversation[conversationId] = [
+      for (final message in list)
+        if (message.id == messageId) updated else message,
+    ];
+    return updated;
   }
 
   @override

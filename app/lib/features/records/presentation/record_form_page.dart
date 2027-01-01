@@ -4,17 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/current_member/current_member_provider.dart';
 import '../application/records_controller.dart';
 import '../domain/record.dart';
+import '../domain/record_prefill.dart';
 import 'checkup_record_edit_page.dart';
 import 'daily_measure_record_edit_page.dart';
 import 'medication_record_edit_page.dart';
 import 'revisit_record_edit_page.dart';
 import 'visit_record_edit_page.dart';
 
-/// 新建记录入口：按类型分发到对应表单（/records/new?type=n）。
+/// 新建记录入口：按类型分发到对应表单（/records/new?type=n）；
+/// 可从 AI 快捷记录卡片传入 prefill 预填表单（步骤 19）。
 class NewRecordPage extends ConsumerWidget {
-  const NewRecordPage({super.key, required this.type});
+  const NewRecordPage({super.key, required this.type, this.prefill});
 
   final int type;
+  final RecordPrefill? prefill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +25,7 @@ class NewRecordPage extends ConsumerWidget {
     if (current == null) {
       return const _NoMemberScaffold();
     }
-    return _buildRecordForm(type, current.id, null);
+    return _buildRecordForm(type, current.id, null, prefill: prefill);
   }
 }
 
@@ -62,13 +65,19 @@ class EditRecordPage extends ConsumerWidget {
   }
 }
 
-Widget _buildRecordForm(int type, String memberId, HealthRecord? record) {
+Widget _buildRecordForm(
+  int type,
+  String memberId,
+  HealthRecord? record, {
+  RecordPrefill? prefill,
+}) {
   switch (type) {
     case RecordTypes.checkup:
       return CheckupRecordEditPage(
         memberId: memberId,
         recordId: record?.id,
         initialRecord: record,
+        prefill: prefill,
       );
     case RecordTypes.visit:
       return VisitRecordEditPage(
@@ -87,6 +96,7 @@ Widget _buildRecordForm(int type, String memberId, HealthRecord? record) {
         memberId: memberId,
         recordId: record?.id,
         initialRecord: record,
+        prefill: prefill,
       );
     case RecordTypes.medication:
       return MedicationRecordEditPage(

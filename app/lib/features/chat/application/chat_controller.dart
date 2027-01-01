@@ -228,6 +228,52 @@ class ChatController extends StateNotifier<ChatState> {
     }
   }
 
+  /// 确认“记入档案”提议；成功返回 null 并更新对应消息的提议状态。
+  Future<String?> confirmProfileProposal(String messageId, int index) async {
+    final conversationId = state.currentConversationId;
+    if (conversationId == null) return '会话不存在';
+    try {
+      final updated = await repository.confirmProfileProposal(
+        conversationId,
+        messageId,
+        index,
+      );
+      if (mounted) _replaceMessage(updated);
+      return null;
+    } on ApiException catch (error) {
+      return error.message;
+    } catch (_) {
+      return '记入档案失败，请稍后重试';
+    }
+  }
+
+  /// 忽略“记入档案”提议；成功返回 null 并更新对应消息的提议状态。
+  Future<String?> dismissProfileProposal(String messageId, int index) async {
+    final conversationId = state.currentConversationId;
+    if (conversationId == null) return '会话不存在';
+    try {
+      final updated = await repository.dismissProfileProposal(
+        conversationId,
+        messageId,
+        index,
+      );
+      if (mounted) _replaceMessage(updated);
+      return null;
+    } on ApiException catch (error) {
+      return error.message;
+    } catch (_) {
+      return '操作失败，请稍后重试';
+    }
+  }
+
+  void _replaceMessage(ChatMessage updated) {
+    state = state.copyWith(
+      messages: state.messages
+          .map((message) => message.id == updated.id ? updated : message)
+          .toList(),
+    );
+  }
+
   Future<void> selectConversation(String conversationId) async {
     if (state.streaming || conversationId == state.currentConversationId) {
       return;

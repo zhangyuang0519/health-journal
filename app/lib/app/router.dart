@@ -13,6 +13,7 @@ import '../features/members/presentation/member_edit_page.dart';
 import '../features/members/presentation/member_profile_page.dart';
 import '../features/members/presentation/members_page.dart';
 import '../features/records/domain/record.dart';
+import '../features/records/domain/record_prefill.dart';
 import '../features/records/presentation/ocr_confirm_page.dart';
 import '../features/records/presentation/ocr_upload_page.dart';
 import '../features/records/presentation/record_form_page.dart';
@@ -60,6 +61,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => NewRecordPage(
           type: int.tryParse(state.uri.queryParameters['type'] ?? '') ??
               RecordTypes.checkup,
+          prefill: state.extra is RecordPrefill
+              ? state.extra as RecordPrefill
+              : null,
         ),
       ),
       GoRoute(

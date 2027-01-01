@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/current_member/current_member.dart';
 import '../../../core/current_member/current_member_provider.dart';
 import '../../../core/storage/local_store.dart';
+import '../../members/application/health_items_controller.dart';
 import '../../members/presentation/member_switcher.dart';
+import '../../records/domain/record_prefill.dart';
 import '../application/chat_controller.dart';
+import '../domain/chat_cards.dart';
 import '../domain/chat_message.dart';
 import '../domain/conversation.dart';
 
@@ -64,6 +68,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
   late final String _draftKey;
   bool _sending = false;
   String _lastSignature = '';
+  String? _proposalBusyKey;
 
   @override
   void initState() {
@@ -136,6 +141,47 @@ class _ChatViewState extends ConsumerState<_ChatView> {
     );
     setState(() {});
     unawaited(_send());
+  }
+
+  /// 点击快捷记录卡片：跳转对应录入表单并预填内容（有草稿时表单优先用草稿）。
+  void _openQuickRecordCard(QuickRecordCard card) {
+    final prefill = RecordPrefill.fromQuickRecordCard(card);
+    unawaited(
+      context.push('/records/new?type=${card.recordType}', extra: prefill),
+    );
+  }
+
+  Future<void> _confirmProposal(ChatMessage message, int index) async {
+    if (_proposalBusyKey != null) return;
+    final key = '${message.id}:$index';
+    setState(() => _proposalBusyKey = key);
+    final controller = ref.read(
+      chatControllerProvider(widget.member.id).notifier,
+    );
+    final error = await controller.confirmProfileProposal(message.id, index);
+    if (!mounted) return;
+    setState(() => _proposalBusyKey = null);
+    if (error != null) {
+      _showMessage(error);
+      return;
+    }
+    ref.invalidate(healthItemsControllerProvider(widget.member.id));
+    _showMessage('已记入健康档案');
+  }
+
+  Future<void> _dismissProposal(ChatMessage message, int index) async {
+    if (_proposalBusyKey != null) return;
+    final key = '${message.id}:$index';
+    setState(() => _proposalBusyKey = key);
+    final controller = ref.read(
+      chatControllerProvider(widget.member.id).notifier,
+    );
+    final error = await controller.dismissProfileProposal(message.id, index);
+    if (!mounted) return;
+    setState(() => _proposalBusyKey = null);
+    if (error != null) {
+      _showMessage(error);
+    }
   }
 
   Future<void> _confirmDeleteConversation(
@@ -493,7 +539,26 @@ class _ChatViewState extends ConsumerState<_ChatView> {
         final isStreaming = state.streaming &&
             index == state.messages.length - 1 &&
             message.isAssistant;
-        return _MessageBubble(message: message, isStreaming: isStreaming);
+        int? busyProposalIndex;
+        final busyKey = _proposalBusyKey;
+        if (busyKey != null) {
+          final separator = busyKey.lastIndexOf(':');
+          if (separator > 0 && busyKey.substring(0, separator) == message.id) {
+            busyProposalIndex = int.tryParse(
+              busyKey.substring(separator + 1),
+            );
+          }
+        }
+        return _MessageBubble(
+          message: message,
+          isStreaming: isStreaming,
+          busyProposalIndex: busyProposalIndex,
+          onOpenQuickRecordCard: _openQuickRecordCard,
+          onConfirmProposal: (proposalIndex) =>
+              unawaited(_confirmProposal(message, proposalIndex)),
+          onDismissProposal: (proposalIndex) =>
+              unawaited(_dismissProposal(message, proposalIndex)),
+        );
       },
     );
   }
@@ -571,10 +636,21 @@ class _ChatViewState extends ConsumerState<_ChatView> {
 }
 
 class _MessageBubble extends StatelessWidget {
-  const _MessageBubble({required this.message, required this.isStreaming});
+  const _MessageBubble({
+    required this.message,
+    required this.isStreaming,
+    required this.onOpenQuickRecordCard,
+    required this.onConfirmProposal,
+    required this.onDismissProposal,
+    this.busyProposalIndex,
+  });
 
   final ChatMessage message;
   final bool isStreaming;
+  final ValueChanged<QuickRecordCard> onOpenQuickRecordCard;
+  final ValueChanged<int> onConfirmProposal;
+  final ValueChanged<int> onDismissProposal;
+  final int? busyProposalIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -645,7 +721,202 @@ class _MessageBubble extends StatelessWidget {
                 ),
               ),
             ),
+          if (message.quickRecordCards.isNotEmpty)
+            for (var i = 0; i < message.quickRecordCards.length; i += 1)
+              _QuickRecordCardTile(
+                key: ValueKey(
+                  'chat_quick_record_card_${message.id}_$i',
+                ),
+                card: message.quickRecordCards[i],
+                enabled: !isStreaming,
+                onTap: () => onOpenQuickRecordCard(message.quickRecordCards[i]),
+              ),
+          if (message.profileProposals.isNotEmpty)
+            for (var i = 0; i < message.profileProposals.length; i += 1)
+              _ProfileProposalTile(
+                key: ValueKey('chat_profile_proposal_${message.id}_$i'),
+                proposal: message.profileProposals[i],
+                busy: busyProposalIndex == i,
+                actionsEnabled: busyProposalIndex == null,
+                onConfirm: () => onConfirmProposal(i),
+                onDismiss: () => onDismissProposal(i),
+              ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickRecordCardTile extends StatelessWidget {
+  const _QuickRecordCardTile({
+    super.key,
+    required this.card,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final QuickRecordCard card;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Material(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: enabled ? onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.edit_note,
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        card.title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        card.summary,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                      if (card.note != null && card.note!.trim().isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            card.note!.trim(),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '去记录',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSecondaryContainer,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileProposalTile extends StatelessWidget {
+  const _ProfileProposalTile({
+    super.key,
+    required this.proposal,
+    required this.busy,
+    required this.actionsEnabled,
+    required this.onConfirm,
+    required this.onDismiss,
+  });
+
+  final ProfileProposal proposal;
+  final bool busy;
+  final bool actionsEnabled;
+  final VoidCallback onConfirm;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final detail = proposal.detailSummary;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.assignment_ind_outlined,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '记入档案 · ${proposal.typeLabel}',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              detail.isEmpty ? proposal.name : '${proposal.name}（$detail）',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            if (proposal.isConfirmed)
+              Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_outline,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text('已记入健康档案', style: theme.textTheme.bodySmall),
+                ],
+              )
+            else if (proposal.isDismissed)
+              Text(
+                '已忽略，不会记入档案',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              )
+            else
+              Row(
+                children: [
+                  FilledButton(
+                    key: ValueKey('chat_proposal_confirm_${proposal.id}'),
+                    onPressed: actionsEnabled && !busy ? onConfirm : null,
+                    child: Text(busy ? '处理中…' : '记入档案'),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    key: ValueKey('chat_proposal_dismiss_${proposal.id}'),
+                    onPressed: actionsEnabled && !busy ? onDismiss : null,
+                    child: const Text('暂不'),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

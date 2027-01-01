@@ -13,6 +13,7 @@ import '../data/metrics_repository.dart';
 import '../domain/metric.dart';
 import '../domain/record.dart';
 import '../domain/record_item_draft.dart';
+import '../domain/record_prefill.dart';
 import 'record_ui.dart';
 
 class DailyMeasureField {
@@ -133,11 +134,13 @@ class DailyMeasureRecordEditPage extends ConsumerStatefulWidget {
     required this.memberId,
     this.recordId,
     this.initialRecord,
+    this.prefill,
   });
 
   final String memberId;
   final String? recordId;
   final HealthRecord? initialRecord;
+  final RecordPrefill? prefill;
 
   @override
   ConsumerState<DailyMeasureRecordEditPage> createState() =>
@@ -251,6 +254,19 @@ class _DailyMeasureRecordEditPageState
       _dateController.text = formatDateOnlyDate(now);
       String two(int value) => value.toString().padLeft(2, '0');
       _timeController.text = '${two(now.hour)}:${two(now.minute)}';
+      final prefill = widget.prefill;
+      if (prefill != null) {
+        final kindId = prefill.dailyKind;
+        if (kindId != null &&
+            dailyMeasureKinds.any((kind) => kind.id == kindId)) {
+          _kindId = kindId;
+        }
+        prefill.values.forEach((key, value) {
+          final controller = _controllers[key];
+          if (controller != null) controller.text = value;
+        });
+        _notesController.text = prefill.note ?? '';
+      }
     }
 
     if (!mounted) return;

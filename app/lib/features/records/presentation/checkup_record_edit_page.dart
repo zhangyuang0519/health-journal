@@ -12,6 +12,7 @@ import '../application/records_controller.dart';
 import '../domain/metric.dart';
 import '../domain/record.dart';
 import '../domain/record_item_draft.dart';
+import '../domain/record_prefill.dart';
 import 'metric_search_sheet.dart';
 import 'record_ui.dart';
 
@@ -22,11 +23,13 @@ class CheckupRecordEditPage extends ConsumerStatefulWidget {
     required this.memberId,
     this.recordId,
     this.initialRecord,
+    this.prefill,
   });
 
   final String memberId;
   final String? recordId;
   final HealthRecord? initialRecord;
+  final RecordPrefill? prefill;
 
   @override
   ConsumerState<CheckupRecordEditPage> createState() =>
@@ -136,6 +139,28 @@ class _CheckupRecordEditPageState
       }
     } else {
       _dateController.text = formatDateOnlyDate(DateTime.now());
+      final prefill = widget.prefill;
+      if (prefill != null) {
+        final note = prefill.note?.trim() ?? '';
+        if (note.isNotEmpty) {
+          _notesController.text = note;
+        }
+        for (final item in prefill.items) {
+          _items.add(
+            _EditableItem(
+              uid: _nextUid++,
+              draft: RecordItemDraft(
+                name: item.name,
+                rawName: item.name,
+                valueText: item.value,
+                unit: item.unit,
+                memberGender: info.gender,
+                memberBirthDate: info.birthDate,
+              ),
+            ),
+          );
+        }
+      }
     }
 
     if (!mounted) return;

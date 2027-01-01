@@ -63,6 +63,40 @@ class ChatRepository {
     }
   }
 
+  /// 确认“记入档案”提议（服务端按保存的提议写入健康档案并返回更新后的消息）。
+  Future<ChatMessage> confirmProfileProposal(
+    String conversationId,
+    String messageId,
+    int index,
+  ) async {
+    try {
+      final response = await apiClient.dio.post<Object?>(
+        '/conversations/$conversationId/messages/$messageId'
+        '/profile-proposals/$index/confirm',
+      );
+      return ChatMessage.fromJson(apiDataMap(response.data));
+    } on DioException catch (error) {
+      throw ApiException.fromDioException(error);
+    }
+  }
+
+  /// 忽略“记入档案”提议。
+  Future<ChatMessage> dismissProfileProposal(
+    String conversationId,
+    String messageId,
+    int index,
+  ) async {
+    try {
+      final response = await apiClient.dio.post<Object?>(
+        '/conversations/$conversationId/messages/$messageId'
+        '/profile-proposals/$index/dismiss',
+      );
+      return ChatMessage.fromJson(apiDataMap(response.data));
+    } on DioException catch (error) {
+      throw ApiException.fromDioException(error);
+    }
+  }
+
   /// 发送消息并消费 SSE 流（delta / done / error）。
   Stream<ChatStreamEvent> streamMessage(
     String conversationId,

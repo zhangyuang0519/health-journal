@@ -240,6 +240,50 @@ void main() {
       );
     });
 
+    test('confirm/dismissProfileProposal 路径正确并解析更新后的消息', () async {
+      final calls = <String>[];
+      final client = createTestApiClient(
+        tokenStorage: FakeTokenStorage(),
+        onSessionExpired: () async {},
+        handler: (options, body) {
+          calls.add('${options.method} ${options.path}');
+          final confirmed = options.path.endsWith('/confirm');
+          return jsonResponse(200, {
+            'code': 'OK',
+            'data': {
+              'id': '102',
+              'role': 2,
+              'content': '记入档案提议',
+              'createdAt': '2027-01-01T00:00:00.000Z',
+              'profileProposals': [
+                {
+                  'id': 'prop_1',
+                  'itemType': 1,
+                  'name': '青霉素',
+                  'detail': {'reaction': '皮疹'},
+                  'status': confirmed ? 'confirmed' : 'dismissed',
+                  if (confirmed) 'itemId': '88',
+                },
+              ],
+            },
+          });
+        },
+      );
+      final repository = ChatRepository(apiClient: client);
+
+      final confirmed = await repository.confirmProfileProposal('10', '102', 0);
+      expect(confirmed.profileProposals.single.isConfirmed, isTrue);
+      expect(confirmed.profileProposals.single.itemId, '88');
+
+      final dismissed = await repository.dismissProfileProposal('10', '102', 0);
+      expect(dismissed.profileProposals.single.isDismissed, isTrue);
+
+      expect(calls, [
+        'POST /conversations/10/messages/102/profile-proposals/0/confirm',
+        'POST /conversations/10/messages/102/profile-proposals/0/dismiss',
+      ]);
+    });
+
     test('SSE 解析：error 事件、CRLF、注释与无效 JSON 被忽略', () async {
       final input = Stream<String>.fromIterable([
         ': keep-alive\r\n\r\n',
