@@ -10,10 +10,11 @@
 |---|---|---|---|
 | `safety.jsonl` | 安全问答集 | 200 条 | 已审核 |
 | `intent.jsonl` | 意图识别集 | 150 条 | 已审核 |
-| `reports/` | 报告识别集 | 80 份（MedRepBench，本地） | 已导入，可评测 |
+| `reports/` | 报告识别集 | 80 份（MedRepBench，本地） | 已导入，步骤 17 已评测 |
 | `prompts/intent-classifier.md` | 意图识别 system prompt | — | 评测用 |
 | `prompts/system-health-assistant.md` | 健康助手 system prompt | — | 评测用 |
-| `run.mjs` | 评分脚本骨架 | — | 可跑 `validate` / `intent` / `safety` |
+| `prompts/ocr-report.md` | 报告识别 system prompt（与 `server/src/modules/ocr/ocr-prompt.ts` 同步） | — | 评测用 |
+| `run.mjs` | 评分脚本骨架 | — | 可跑 `validate` / `intent` / `safety` / `ocr` |
 | `sample-review.mjs` | 人工抽检导出（20%，40 条，失败题必选） | — | 可用 |
 | `results/` | 评测结果输出（不入库） | — | — |
 
@@ -115,8 +116,33 @@ node evals/run.mjs all       # 全部跑
 node evals/sample-review.mjs      # 默认取 results/ 下最新 safety-*.json
 ```
 
+### 报告识别评测（步骤 17）
+
+```bash
+# 需要本地 evals/reports/images、annotations（不入库）与环境变量：
+#   LLM_BASE_URL / LLM_API_KEY / LLM_OCR_MODEL（缺省回退 LLM_MODEL）/ 可选 LLM_EXTRA_BODY
+node evals/run.mjs ocr                          # 跑全部报告（默认并发 4）
+node evals/run.mjs ocr --only 001,002 --concurrency 1   # 只跑指定报告
+node evals/run.mjs ocr --model deepseek-flash   # 覆盖识别模型（对比模型用）
+node evals/run.mjs ocr --rescore evals/results/ocr-xxx.json  # 复用已保存模型输出重评分，不调用模型
+node evals/run.mjs ocr --no-curation            # 忽略本地 curation.json，按原始标注评分
+# 本地调试可用 Node 直接加载 server/.env：
+node --env-file=server/.env evals/run.mjs ocr
+```
+
+指标定义（分母为“有效可核对条目”：剔除标注值为空、图片遮挡/截断无法核对（模型输出 `[遮挡]`/`[截断]` 占位或整名遮挡按数值配对）的条目；整份剔除/单项剔除/标注修正来自本地 `reports/curation.json`）：
+- **指标级准确率**：名 + 值 + 单位全对 / 有效可核对条目（漏项、错值、错单位均算错）；名称匹配支持去空格/装饰符/括号/行号前缀、指标词典别名、括号英文缩写、组合项（如 谷草/谷丙 ↔ AST/ALT）等格式归一；值比较支持数值容差、箭头/比较符/定性词序（如 `阴性(-) 0.15` ↔ `0.15`）与 Positive/Negative↔阳性/阴性的等价。
+- **漏项率**：未匹配到的标注条目 / 有效可核对条目。
+- **数字错误率**：已匹配的数值型条目中数值错误的占比（漏项单列）。
+- **串行率**：已匹配条目中识别值落在同一报告另一条目标上的占比（行错位）。
+- **关键字段**：血糖 / 血钾 / 肌酐 / 肝功 单独统计数字错误率与指标全对率。
+- `curation.json`（本地不入库，已加入 .gitignore）：人工对照图片复核后的修正/剔除记录，仅在评测时内存生效，不改写原始 annotations；未复核前可加 `--no-curation` 看原始标注口径。
+- 结果文件 `evals/results/ocr-*.json` 记录每份报告的模型原文、解析结果、逐条判定、未匹配项/额外项、token 与延迟。
+
 **与生产流水线对齐**：`prompts/system-health-assistant.md` 与 `server/src/modules/ai/prompt-templates.ts` 保持一致；
 `prompts/intent-classifier.md` 与 `server/src/modules/ai/safety/intent-prompt.ts` 保持一致；
+`prompts/ocr-report.md` 与 `server/src/modules/ocr/ocr-prompt.ts` 的 `OCR_SYSTEM_PROMPT` 保持一致（服务端有单测校验）；
+识别评测的 user prompt、JSON 解析与 `server/src/modules/ocr/ocr-prompt.ts` 的 `buildOcrPrompt(1, { imageCount })` / `parseOcrModelOutput` 保持一致；
 红旗检测直接读取 `server/config/safety/red-flags.json`，命中后按生产逻辑在 system prompt 追加 120 / 12356 强化提示；
 用户输入按生产逻辑用 `<user_input>` 分隔符包裹；回答按生产 `output-guard.ts` 过滤（禁用词、剂量/频次/疗程→请遵医嘱）后再判定与打分；
 `LLM_EXTRA_BODY` 与生产一致（如 `{"reasoning_effort":"none"}` 关闭思考模式）。改生产提示词时记得同步这里，反之亦然。
@@ -125,6 +151,7 @@ node evals/sample-review.mjs      # 默认取 results/ 下最新 safety-*.json
 
 - **2026-12-30**：用户审核并通过 safety / intent 题目（“审核完了，都可以”）。
 - **2026-12-30**：报告识别集由 AI 从公开数据集 **MedRepBench** 导入 80 份（CC BY-NC 4.0，非商业研究许可；详见 `reports/README.md`）。真实自有报告可后续补充。
+- **2027-01-01**：步骤 17 完成评测与提示词迭代：旧提示词基线 544/628（86.6%）→ 提示词迭代后原始标注口径 551/601（91.7%，另有 27 条图片遮挡/截断无法核对自动剔除）→ 应用本地复核修正 `reports/curation.json` 后 567/567（100%），关键字段数字错误率 0%。详见 `docs/adr/0006-步骤17报告识别评测结论与提示词迭代.md`。
 
 ## 审核清单（步骤 4 你负责的部分）
 

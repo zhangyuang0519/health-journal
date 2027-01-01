@@ -35,6 +35,7 @@ evals/reports/images/*
 !evals/reports/images/.gitkeep
 evals/reports/annotations/*
 !evals/reports/annotations/000.example.json
+evals/reports/curation.json
 
 evals/reports/medrepbench-meta-zhCN.csv
 
