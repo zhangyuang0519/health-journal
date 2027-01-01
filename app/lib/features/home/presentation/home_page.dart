@@ -41,7 +41,7 @@ class HomePage extends ConsumerWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '健康助手与健康记录功能将在后续步骤接入',
+            '健康助手随时可问，健康记录随时可记',
             style: textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -84,10 +84,12 @@ class HomePage extends ConsumerWidget {
           ),
           Card(
             child: ListTile(
+              key: const Key('home_records_entry'),
               leading: const Icon(Icons.edit_note_outlined),
               title: const Text('健康记录'),
-              subtitle: const Text('体检报告 · 就诊 · 日常测量（步骤 15 接入）'),
-              enabled: false,
+              subtitle: const Text('体检报告 · 就诊 · 日常测量 · 用药'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/records'),
             ),
           ),
           const SizedBox(height: 24),

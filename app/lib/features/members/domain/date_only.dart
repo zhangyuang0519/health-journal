@@ -16,3 +16,17 @@ String formatDateOnlyDate(DateTime date) {
   String two(int value) => value.toString().padLeft(2, '0');
   return '${date.year}-${two(date.month)}-${two(date.day)}';
 }
+
+/// 根据 YYYY-MM-DD 出生日期计算周岁年龄；日期非法或未来日期返回 null。
+int? ageInYearsFromDateOnly(String? birthDate, {DateTime? now}) {
+  if (birthDate == null || birthDate.trim().isEmpty) return null;
+  final birth = parseDateOnlyText(birthDate);
+  if (birth == null) return null;
+  final today = now ?? DateTime.now();
+  var age = today.year - birth.year;
+  if (today.month < birth.month ||
+      (today.month == birth.month && today.day < birth.day)) {
+    age -= 1;
+  }
+  return age < 0 ? null : age;
+}

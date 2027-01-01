@@ -12,6 +12,7 @@ import '../features/members/presentation/health_item_edit_page.dart';
 import '../features/members/presentation/member_edit_page.dart';
 import '../features/members/presentation/member_profile_page.dart';
 import '../features/members/presentation/members_page.dart';
+import '../features/records/presentation/records_page.dart';
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(Ref ref) {
@@ -37,6 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ConsentPage(),
       ),
       GoRoute(path: '/chat', builder: (context, state) => const ChatPage()),
+      GoRoute(path: '/records', builder: (context, state) => const RecordsPage()),
       GoRoute(path: '/members', builder: (context, state) => const MembersPage()),
       GoRoute(
         path: '/members/new',

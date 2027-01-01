@@ -17,6 +17,10 @@ import 'package:health_journal/features/members/data/health_items_repository.dar
 import 'package:health_journal/features/members/data/members_repository.dart';
 import 'package:health_journal/features/members/domain/health_item.dart';
 import 'package:health_journal/features/members/domain/member.dart';
+import 'package:health_journal/features/records/data/metrics_repository.dart';
+import 'package:health_journal/features/records/data/records_repository.dart';
+import 'package:health_journal/features/records/domain/metric.dart';
+import 'package:health_journal/features/records/domain/record.dart';
 
 class InMemoryLocalStore implements LocalStore {
   final Map<String, Object?> _values = {};
@@ -581,4 +585,302 @@ ApiClient createTestApiClient({
   client.authDio.httpClientAdapter = adapter;
   client.dio.httpClientAdapter = adapter;
   return client;
+}
+
+class FakeRecordsRepository implements RecordsRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  final Map<String, List<HealthRecord>> recordsByMember = {};
+  int fetchCalls = 0;
+  int _nextId = 700;
+
+  final List<Map<String, Object?>> createCalls = [];
+  final List<Map<String, Object?>> updateCalls = [];
+  final List<String> deleteCalls = [];
+  final List<Map<String, Object?>> addItemCalls = [];
+  final List<String> confirmCalls = [];
+
+  Object? fetchError;
+  Object? createError;
+  Object? updateError;
+  Object? deleteError;
+
+  void seed(String memberId, List<HealthRecord> records) {
+    recordsByMember[memberId] = [...records];
+  }
+
+  @override
+  Future<List<HealthRecord>> fetchRecords(
+    String memberId, {
+    int? type,
+    String? from,
+    String? to,
+  }) async {
+    fetchCalls++;
+    if (fetchError != null) throw fetchError!;
+    return (recordsByMember[memberId] ?? const <HealthRecord>[])
+        .where((record) => type == null || record.type == type)
+        .toList();
+  }
+
+  @override
+  Future<HealthRecord> fetchRecord(String recordId) async {
+    for (final records in recordsByMember.values) {
+      for (final record in records) {
+        if (record.id == recordId) return record;
+      }
+    }
+    throw const ApiException(
+      code: 'RECORD_NOT_FOUND',
+      message: '记录不存在',
+    );
+  }
+
+  @override
+  Future<HealthRecord> createRecord({
+    required String memberId,
+    required int type,
+    String? title,
+    required String occurredAt,
+    String? facility,
+    String? department,
+    String? doctor,
+    String? diagnosis,
+    String? notes,
+    Map<String, dynamic>? extra,
+    List<Map<String, dynamic>>? items,
+  }) async {
+    createCalls.add({
+      'memberId': memberId,
+      'type': type,
+      'title': title,
+      'occurredAt': occurredAt,
+      'facility': facility,
+      'department': department,
+      'doctor': doctor,
+      'diagnosis': diagnosis,
+      'notes': notes,
+      'extra': extra,
+      'items': items,
+    });
+    if (createError != null) throw createError!;
+    final recordItems = (items ?? const <Map<String, dynamic>>[])
+        .map((item) => _itemFromPayload(item))
+        .toList();
+    final record = HealthRecord(
+      id: '${_nextId++}',
+      memberId: memberId,
+      type: type,
+      title: title,
+      occurredAt: DateTime.parse(occurredAt),
+      facility: facility,
+      department: department,
+      doctor: doctor,
+      diagnosis: diagnosis,
+      notes: notes,
+      extra: extra == null ? null : Map<String, dynamic>.from(extra),
+      items: recordItems,
+    );
+    recordsByMember[memberId] = [...(recordsByMember[memberId] ?? const []), record];
+    return record;
+  }
+
+  @override
+  Future<HealthRecord> updateRecord(
+    String recordId,
+    Map<String, dynamic> payload,
+  ) async {
+    updateCalls.add({'recordId': recordId, 'payload': payload});
+    if (updateError != null) throw updateError!;
+    for (final entry in recordsByMember.entries) {
+      final records = [...entry.value];
+      final index = records.indexWhere((record) => record.id == recordId);
+      if (index < 0) continue;
+      final existing = records[index];
+      final itemsPayload = payload['items'];
+      final updated = HealthRecord(
+        id: existing.id,
+        memberId: existing.memberId,
+        type: existing.type,
+        title: payload.containsKey('title')
+            ? payload['title'] as String?
+            : existing.title,
+        occurredAt: payload.containsKey('occurredAt')
+            ? DateTime.parse(payload['occurredAt'] as String)
+            : existing.occurredAt,
+        facility: payload.containsKey('facility')
+            ? payload['facility'] as String?
+            : existing.facility,
+        department: payload.containsKey('department')
+            ? payload['department'] as String?
+            : existing.department,
+        doctor: payload.containsKey('doctor')
+            ? payload['doctor'] as String?
+            : existing.doctor,
+        diagnosis: payload.containsKey('diagnosis')
+            ? payload['diagnosis'] as String?
+            : existing.diagnosis,
+        notes: payload.containsKey('notes')
+            ? payload['notes'] as String?
+            : existing.notes,
+        source: existing.source,
+        status: payload.containsKey('status')
+            ? (payload['status'] as num).toInt()
+            : existing.status,
+        extra: payload.containsKey('extra')
+            ? (payload['extra'] == null
+                ? null
+                : Map<String, dynamic>.from(payload['extra'] as Map))
+            : existing.extra,
+        items: itemsPayload is List
+            ? itemsPayload
+                .whereType<Map>()
+                .map((e) => _itemFromPayload(Map<String, dynamic>.from(e)))
+                .toList()
+            : existing.items,
+      );
+      records[index] = updated;
+      recordsByMember[entry.key] = records;
+      return updated;
+    }
+    throw const ApiException(code: 'RECORD_NOT_FOUND', message: '记录不存在');
+  }
+
+  @override
+  Future<void> deleteRecord(String recordId) async {
+    deleteCalls.add(recordId);
+    if (deleteError != null) throw deleteError!;
+    for (final entry in recordsByMember.entries) {
+      recordsByMember[entry.key] =
+          entry.value.where((record) => record.id != recordId).toList();
+    }
+  }
+
+  @override
+  Future<RecordItem> addRecordItem(
+    String recordId,
+    Map<String, dynamic> item,
+  ) async {
+    addItemCalls.add({'recordId': recordId, 'item': item});
+    final created = _itemFromPayload(item);
+    for (final entry in recordsByMember.entries) {
+      final records = [...entry.value];
+      final index = records.indexWhere((record) => record.id == recordId);
+      if (index < 0) continue;
+      final existing = records[index];
+      records[index] = HealthRecord(
+        id: existing.id,
+        memberId: existing.memberId,
+        type: existing.type,
+        title: existing.title,
+        occurredAt: existing.occurredAt,
+        facility: existing.facility,
+        department: existing.department,
+        doctor: existing.doctor,
+        diagnosis: existing.diagnosis,
+        notes: existing.notes,
+        source: existing.source,
+        status: existing.status,
+        extra: existing.extra,
+        items: [...existing.items, created],
+      );
+      recordsByMember[entry.key] = records;
+      return created;
+    }
+    return created;
+  }
+
+  @override
+  Future<HealthRecord> confirmRecord(String recordId) async {
+    confirmCalls.add(recordId);
+    final record = await fetchRecord(recordId);
+    for (final entry in recordsByMember.entries) {
+      final records = [...entry.value];
+      final index = records.indexWhere((r) => r.id == recordId);
+      if (index < 0) continue;
+      final existing = records[index];
+      final updated = HealthRecord(
+        id: existing.id,
+        memberId: existing.memberId,
+        type: existing.type,
+        title: existing.title,
+        occurredAt: existing.occurredAt,
+        facility: existing.facility,
+        department: existing.department,
+        doctor: existing.doctor,
+        diagnosis: existing.diagnosis,
+        notes: existing.notes,
+        source: existing.source,
+        status: 2,
+        extra: existing.extra,
+        items: existing.items,
+      );
+      records[index] = updated;
+      recordsByMember[entry.key] = records;
+      return updated;
+    }
+    return record;
+  }
+
+  RecordItem _itemFromPayload(Map<String, dynamic> item) {
+    final valueNum = (item['valueNum'] as num?)?.toDouble();
+    final refMin = (item['refMin'] as num?)?.toDouble();
+    final refMax = (item['refMax'] as num?)?.toDouble();
+    return RecordItem(
+      id: '${_nextId++}',
+      metricId: item['metricId']?.toString(),
+      rawName: item['rawName'] as String?,
+      name: item['name'] as String? ?? '',
+      category: item['category'] as String?,
+      valueNum: valueNum,
+      valueText: item['valueText'] as String?,
+      unit: item['unit'] as String?,
+      refMin: refMin,
+      refMax: refMax,
+      refText: item['refText'] as String?,
+      flag: item['flag'] != null
+          ? (item['flag'] as num).toInt()
+          : computeRecordFlag(valueNum, refMin, refMax),
+    );
+  }
+}
+
+class FakeMetricsRepository implements MetricsRepository {
+  @override
+  ApiClient get apiClient => throw UnimplementedError('测试不使用真实 ApiClient');
+
+  List<Metric> metrics = [];
+  int searchCalls = 0;
+  final List<String> queries = [];
+  Object? searchError;
+
+  @override
+  Future<List<Metric>> searchMetrics(String query, {int limit = 20}) async {
+    searchCalls++;
+    queries.add(query);
+    if (searchError != null) throw searchError!;
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return metrics.take(limit).toList();
+    final exact = <Metric>[];
+    final contains = <Metric>[];
+    for (final metric in metrics) {
+      final terms = [metric.code, metric.name, ...metric.aliases]
+          .map((term) => term.toLowerCase());
+      if (terms.any((term) => term == q)) {
+        exact.add(metric);
+      } else if (terms.any((term) => term.contains(q))) {
+        contains.add(metric);
+      }
+    }
+    return [...exact, ...contains].take(limit).toList();
+  }
+
+  @override
+  Future<Metric?> findByCode(String code) async {
+    for (final metric in metrics) {
+      if (metric.code == code) return metric;
+    }
+    return null;
+  }
 }
