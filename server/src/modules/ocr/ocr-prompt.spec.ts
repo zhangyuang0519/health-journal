@@ -1,9 +1,21 @@
+import { readFileSync } from 'node:fs';
 import {
   MAX_OCR_TEXT_CHARS,
+  OCR_SYSTEM_PROMPT,
   buildOcrPrompt,
   parseOcrModelOutput,
 } from './ocr-prompt.js';
 import { OcrRecognitionError } from './ocr-recognition.error.js';
+
+describe('OCR_SYSTEM_PROMPT', () => {
+  it('与 evals/prompts/ocr-report.md 保持一致', () => {
+    const evalPrompt = readFileSync(
+      new URL('../../../../evals/prompts/ocr-report.md', import.meta.url),
+      'utf8',
+    ).trim();
+    expect(OCR_SYSTEM_PROMPT.trim()).toBe(evalPrompt);
+  });
+});
 
 describe('buildOcrPrompt', () => {
   it('体检报告 prompt 含固定 schema、图片数量与 document_text 数据分隔', () => {
