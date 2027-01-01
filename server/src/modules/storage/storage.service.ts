@@ -75,16 +75,20 @@ export class StorageService implements OnModuleInit {
     }
   }
 
-  /** 流式计算对象 SHA-256（单文件 ≤10MB，内存可控） */
-  async getObjectSha256(ossKey: string): Promise<string> {
+  /** 读取对象全部字节（单文件 ≤10MB，内存可控；仅 Worker 识别时使用，不下发客户端） */
+  async getObjectBuffer(ossKey: string): Promise<Buffer> {
     const stream = await this.client.getObject(this.bucket, ossKey);
-    const hash = createHash('sha256');
-    await new Promise<void>((resolve, reject) => {
-      stream.on('data', (chunk: Buffer) => hash.update(chunk));
-      stream.on('end', () => resolve());
-      stream.on('error', (error) => reject(error));
-    });
-    return hash.digest('hex');
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    return Buffer.concat(chunks);
+  }
+
+  /** 计算对象 SHA-256 */
+  async getObjectSha256(ossKey: string): Promise<string> {
+    const buffer = await this.getObjectBuffer(ossKey);
+    return createHash('sha256').update(buffer).digest('hex');
   }
 }
 

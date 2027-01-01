@@ -157,8 +157,11 @@ function normalizeExtra(
     if (typeof entry === 'string') {
       const trimmed = entry.trim();
       if (trimmed.length > 0) cleaned[key] = trimmed;
-    } else if (typeof entry === 'number' || typeof entry === 'boolean') {
-      cleaned[key] = entry;
+    } else if (
+      (typeof entry === 'number' && Number.isFinite(entry)) ||
+      typeof entry === 'boolean'
+    ) {
+      cleaned[key] = String(entry);
     }
   }
   return Object.keys(cleaned).length > 0 ? cleaned : null;

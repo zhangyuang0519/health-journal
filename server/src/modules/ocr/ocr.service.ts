@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateOcrTaskDto } from './dto/create-ocr-task.dto.js';
 import { normalizeOcrResult } from './ocr-normalizer.js';
 import { OcrQueueService } from './ocr-queue.service.js';
+import { OcrRecognitionError } from './ocr-recognition.error.js';
 import { OcrRecognizerService } from './ocr-recognizer.service.js';
 import {
   OCR_STATUS_FAILED,
@@ -163,6 +164,10 @@ export class OcrService implements OnModuleInit {
         },
       });
     } catch (error) {
+      const userMessage =
+        error instanceof OcrRecognitionError
+          ? error.userMessage
+          : '识别失败，请重试或手动录入';
       this.logger.error(
         `OCR 任务处理失败 task=${taskId.toString()} ${error instanceof Error ? error.name : 'UnknownError'}`,
       );
@@ -170,7 +175,7 @@ export class OcrService implements OnModuleInit {
         where: { id: taskId },
         data: {
           status: OCR_STATUS_FAILED,
-          error: '识别失败，请重试或手动录入',
+          error: userMessage,
         },
       });
     }

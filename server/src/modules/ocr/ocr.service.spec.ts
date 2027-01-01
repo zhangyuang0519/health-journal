@@ -2,6 +2,7 @@ import { parseDateOnly } from '../members/member-date.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { buildFakeOcrRawResult } from './ocr-fake-recognizer.js';
 import type { OcrQueueService } from './ocr-queue.service.js';
+import { OcrRecognitionError } from './ocr-recognition.error.js';
 import type { OcrRecognizerService } from './ocr-recognizer.service.js';
 import { OcrService } from './ocr.service.js';
 import {
@@ -271,6 +272,28 @@ describe('OcrService', () => {
         data: {
           status: OCR_STATUS_FAILED,
           error: '识别失败，请重试或手动录入',
+        },
+      });
+    });
+
+    it('可向用户展示的识别错误（OcrRecognitionError）直接写入任务 error', async () => {
+      const { prisma, recognizer, service } = makeService();
+      prisma.ocrTask.findUnique.mockResolvedValue({
+        ...makeTask(),
+        member: { id: 1n, gender: 2, birthDate: BIRTH },
+      });
+      recognizer.recognize.mockRejectedValue(
+        new OcrRecognitionError('暂不支持旧版 Word（.doc），请另存为 .docx 或 PDF 后重试'),
+      );
+      prisma.ocrTask.update.mockResolvedValue(makeTask());
+
+      await service.processTask(9n);
+
+      expect(prisma.ocrTask.update).toHaveBeenLastCalledWith({
+        where: { id: 9n },
+        data: {
+          status: OCR_STATUS_FAILED,
+          error: '暂不支持旧版 Word（.doc），请另存为 .docx 或 PDF 后重试',
         },
       });
     });

@@ -25,6 +25,8 @@ export class OcrQueueService implements OnModuleDestroy {
     if (this.queue) return;
     const redisUrl =
       this.config.get<string>('REDIS_URL') ?? 'redis://localhost:6379';
+    const queueName =
+      this.config.get<string>('OCR_QUEUE_NAME')?.trim() || OCR_QUEUE_NAME;
     this.queueConnection = new Redis(redisUrl, {
       maxRetriesPerRequest: null,
     });
@@ -33,11 +35,11 @@ export class OcrQueueService implements OnModuleDestroy {
       maxRetriesPerRequest: null,
     });
     this.workerConnection.on('error', () => undefined);
-    this.queue = new Queue(OCR_QUEUE_NAME, {
+    this.queue = new Queue(queueName, {
       connection: this.queueConnection,
     });
     this.worker = new Worker(
-      OCR_QUEUE_NAME,
+      queueName,
       async (job) => {
         const raw = (job.data as { taskId?: unknown } | undefined)?.taskId;
         if (typeof raw !== 'string' || !/^\d+$/.test(raw)) return;

@@ -197,14 +197,14 @@ describe('normalizeOcrResult', () => {
     expect(result.fieldConfidence['extra.prescription']).toBeCloseTo(0.72);
   });
 
-  it('extra 非对象/非法类型被清洗', () => {
+  it('extra 非对象/非法类型被清洗，数字转字符串', () => {
     const result = normalizeOcrResult(
       2,
-      { extra: { a: '  ', b: 1, c: null } },
+      { extra: { a: '  ', b: 1, c: null, d: true } },
       FEMALE,
       METRICS,
       NOW,
     );
-    expect(result.extra).toEqual({ b: 1 });
+    expect(result.extra).toEqual({ b: '1', d: 'true' });
   });
 });

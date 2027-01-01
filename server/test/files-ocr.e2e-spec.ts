@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/modules/prisma/prisma.service.js';
+import { buildFakeOcrRawResult } from '../src/modules/ocr/ocr-fake-recognizer.js';
+import { OcrRecognizerService } from '../src/modules/ocr/ocr-recognizer.service.js';
 import { OCR_STATUS_FAILED, OCR_STATUS_SUCCESS } from '../src/modules/ocr/ocr.types.js';
 
 function uniquePhone(): string {
@@ -16,9 +18,19 @@ describe('Files & OCR tasks (e2e)', () => {
   let prisma: PrismaService;
 
   beforeAll(async () => {
+    // 各 e2e 测试文件并行时可能各自启动 Worker，用独立队列名避免互相抢任务
+    process.env.OCR_QUEUE_NAME = `ocr-e2e-${process.pid}-${Date.now()}`;
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      // e2e 用确定性假识别结果验证 上传→队列→Worker→标准化→确认保存 全链路；
+      // 真实模型调用在单元测试（mock LLM）与手工冒烟中验证，避免自动化测试依赖外部 API
+      .overrideProvider(OcrRecognizerService)
+      .useValue({
+        recognize: async (input: { recordType: number }) =>
+          buildFakeOcrRawResult(input.recordType),
+      })
+      .compile();
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(
       new ValidationPipe({
