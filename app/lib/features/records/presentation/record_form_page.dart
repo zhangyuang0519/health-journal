@@ -5,6 +5,7 @@ import '../../../core/current_member/current_member_provider.dart';
 import '../application/records_controller.dart';
 import '../domain/record.dart';
 import 'checkup_record_edit_page.dart';
+import 'daily_measure_record_edit_page.dart';
 
 /// 新建记录入口：按类型分发到对应表单（/records/new?type=n）。
 class NewRecordPage extends ConsumerWidget {
@@ -21,6 +22,8 @@ class NewRecordPage extends ConsumerWidget {
     switch (type) {
       case RecordTypes.checkup:
         return CheckupRecordEditPage(memberId: current.id);
+      case RecordTypes.dailyMeasure:
+        return DailyMeasureRecordEditPage(memberId: current.id);
       default:
         return _PendingFormPage(type: type);
     }
@@ -62,6 +65,12 @@ class EditRecordPage extends ConsumerWidget {
     switch (record.type) {
       case RecordTypes.checkup:
         return CheckupRecordEditPage(
+          memberId: current.id,
+          recordId: record.id,
+          initialRecord: record,
+        );
+      case RecordTypes.dailyMeasure:
+        return DailyMeasureRecordEditPage(
           memberId: current.id,
           recordId: record.id,
           initialRecord: record,
