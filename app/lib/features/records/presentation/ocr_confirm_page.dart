@@ -310,8 +310,39 @@ class _OcrConfirmPageState extends ConsumerState<OcrConfirmPage> {
     }
   }
 
+  String _valueOfField(String fieldKey) {
+    switch (fieldKey) {
+      case 'title':
+        return _title.text;
+      case 'occurredAt':
+        return _date.text;
+      case 'facility':
+        return _facility.text;
+      case 'department':
+        return _department.text;
+      case 'doctor':
+        return _doctor.text;
+      case 'diagnosis':
+        return _diagnosis.text;
+      case 'notes':
+        return _notes.text;
+      case 'extra.prescription':
+        return _prescription.text;
+      case 'extra.fee':
+        return _fee.text;
+      default:
+        return '';
+    }
+  }
+
+  bool _shouldHighlight(String fieldKey) {
+    if (_result?.isLowConfidence(fieldKey) != true) return false;
+    // 空字段（模型未识别到且为选填）不高亮，避免确认页满屏提示
+    return _valueOfField(fieldKey).trim().isNotEmpty;
+  }
+
   Widget _maybeHighlight({required String fieldKey, required Widget child}) {
-    final low = _result?.isLowConfidence(fieldKey) ?? false;
+    final low = _shouldHighlight(fieldKey);
     if (!low) return child;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
