@@ -29,6 +29,7 @@ import {
   type NormalizerMetric,
 } from './record-item-normalizer.js';
 
+export const RECORD_SOURCE_OCR = 1;
 export const RECORD_SOURCE_MANUAL = 2;
 export const RECORD_STATUS_CONFIRMED = 2;
 export const MAX_RECORD_EXTRA_BYTES = 4000;
@@ -179,7 +180,7 @@ export class RecordsService {
         doctor: dto.doctor ?? null,
         diagnosis: dto.diagnosis ?? null,
         notes: dto.notes ?? null,
-        source: RECORD_SOURCE_MANUAL,
+        source: dto.source ?? RECORD_SOURCE_MANUAL,
         status: RECORD_STATUS_CONFIRMED,
         ...(dto.extra != null
           ? { extra: dto.extra as Prisma.InputJsonValue }

@@ -272,7 +272,8 @@ model File {
   recordId       BigInt?  @map("record_id") @db.UnsignedBigInt
   uploaderUserId BigInt   @map("uploader_user_id") @db.UnsignedBigInt
   ossKey         String   @map("oss_key") @db.VarChar(255)
-  mime           String   @db.VarChar(64)
+  /// MIME 类型（docx 等标准 MIME 超过 64 字符，扩到 128）
+  mime           String   @db.VarChar(128)
   sizeBytes      Int      @map("size_bytes") @db.UnsignedInt
   sha256         String   @db.Char(64)
   createdAt      DateTime @default(now()) @map("created_at")

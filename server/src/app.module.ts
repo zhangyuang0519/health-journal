@@ -7,12 +7,15 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor.
 import { AuthModule } from './modules/auth/auth.module.js';
 import { ConversationsModule } from './modules/conversations/conversations.module.js';
 import { FamilyModule } from './modules/family/family.module.js';
+import { FilesModule } from './modules/files/files.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MembersModule } from './modules/members/members.module.js';
 import { MetricsModule } from './modules/metrics/metrics.module.js';
+import { OcrModule } from './modules/ocr/ocr.module.js';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
 import { RecordsModule } from './modules/records/records.module.js';
 import { RedisModule } from './modules/redis/redis.module.js';
+import { StorageModule } from './modules/storage/storage.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
@@ -27,6 +30,9 @@ import { UsersModule } from './modules/users/users.module.js';
     MembersModule,
     RecordsModule,
     MetricsModule,
+    FilesModule,
+    OcrModule,
+    StorageModule,
     ConversationsModule,
     AuthModule,
   ],

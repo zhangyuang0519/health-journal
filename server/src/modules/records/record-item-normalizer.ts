@@ -19,6 +19,8 @@ export interface NormalizerMetric {
   defaultUnit: string | null;
   conversions: unknown;
   refRules: unknown;
+  /** 别名列表（JSON 字符串数组，仅 OCR 指标名匹配使用，可缺省） */
+  aliases?: unknown;
 }
 
 export interface RecordItemInput {

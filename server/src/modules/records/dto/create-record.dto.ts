@@ -107,6 +107,12 @@ export class CreateRecordDto {
   @IsObject()
   extra?: Record<string, unknown> | null;
 
+  @ApiPropertyOptional({ example: 2, enum: [1, 2], description: '来源：1 拍照识别 / 2 手动（默认 2）' })
+  @IsOptional()
+  @IsInt()
+  @IsIn([1, 2])
+  source?: number;
+
   @ApiPropertyOptional({
     type: [RecordItemDto],
     description: '指标项（仅体检报告 type=1 与日常测量 type=4）',
