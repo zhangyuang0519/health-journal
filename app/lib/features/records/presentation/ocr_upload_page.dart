@@ -201,7 +201,7 @@ class _OcrUploadPageState extends ConsumerState<OcrUploadPage> {
               ),
             const SizedBox(height: 16),
             Text(
-              '识别结果仅供参考，必须核对确认后才会写入健康记录；识别失败时可重新上传或手动录入。',
+              '识别结果仅供参考，必须核对确认后才会写入健康记录。拍照清晰、完整的检验/体检表格识别效果更好；手写、严重模糊或被遮挡/裁切的图片，以及叙述性报告（如细胞学、基因检测）和合并单元格体检表，建议手动录入。',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
